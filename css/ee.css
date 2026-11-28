@@ -1,0 +1,106 @@
+/* ============ 9. ELECTRONICS: a blueprint ============ */
+.w-ee {
+  --bp: #13457a; --line: rgb(255 255 255 / .9); --faint: rgb(255 255 255 / .1);
+  background:
+    linear-gradient(rgb(255 255 255 / .16) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(90deg, rgb(255 255 255 / .16) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(var(--faint) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--faint) 1px, transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(90% 70% at 50% 30%, #1a5694, var(--bp));
+  color: #eaf3ff;
+  padding-bottom: 90px;
+  font-family: var(--mono);
+}
+.bp-head { position: relative; }
+.w-ee h2 {
+  display: inline-block; padding: 0 14px 6px 0;
+  font: 400 clamp(3.4rem, 11vw, 8.4rem)/1 "Architects Daughter", cursive; color: #fff;
+  border-bottom: 2px solid var(--line);
+}
+/* a dimension line under the title */
+.w-ee h2::after { content: "← 1 title →"; display: block; margin-top: 4px; font: 400 .8125rem/1 var(--mono); letter-spacing: .1em; text-align: center; opacity: .7; }
+.bp-sub { margin-top: 18px; max-width: 54ch; font-size: .9375rem; line-height: 1.6; }
+.bp-note { font: 400 1.25rem/1.2 "Architects Daughter", cursive; color: #ffe27a; }
+.bp-note-a { position: absolute; right: 0; top: 10px; rotate: 6deg; text-align: right; }
+
+.bp-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; margin-top: 54px; align-items: start; }
+
+/* the breadboard */
+.bb {
+  position: relative; padding: 18px; border-radius: 14px;
+  background:
+    radial-gradient(circle, #9aa0a6 0 1.6px, transparent 2.2px) 0 0 / 14px 14px,
+    #f2f0e8;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 6px rgb(255 255 255 / .2), 0 26px 40px rgb(0 0 0 / .35);
+}
+.rail { height: 12px; border-block: 2px solid; border-top-color: #d33; border-bottom-color: #2a5bd7; background: rgb(255 255 255 / .6); }
+.rail-bot { margin-top: 14px; }
+.leds { display: flex; justify-content: space-around; padding: 16px 10px 8px; }
+.leds li {
+  width: 22px; height: 28px; border-radius: 11px 11px 3px 3px;
+  background: color-mix(in srgb, var(--c) 35%, #555);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / .25);
+  transition: background .3s, box-shadow .3s;
+}
+.powered .leds li { background: var(--c); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .2), 0 0 14px var(--c), 0 0 30px var(--c); }
+@media (prefers-reduced-motion: no-preference) {
+  .powered .leds li { animation: chase 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .2s); }
+}
+@keyframes chase { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(.45); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .2); } }
+.parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 10px 4px 4px; outline-offset: 6px; }
+.part {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 10px;
+  cursor: pointer; transition: transform .25s var(--pop), background .2s;
+}
+.part svg { width: 100%; max-width: 110px; height: auto; filter: drop-shadow(0 6px 4px rgb(0 0 0 / .3)); }
+.part .ping { opacity: .9; }
+@media (prefers-reduced-motion: no-preference) { .powered .part .ping { animation: ping 1.6s ease-out infinite; transform-origin: 40px 40px; } }
+@keyframes ping { 0% { opacity: 0; scale: .6; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1.2; } }
+.part-ref { padding: 2px 6px; border-radius: 4px; background: #1d1d1d; color: #fff; font: 700 .625rem/1.3 var(--mono); text-align: center; }
+.part.on { background: rgb(19 69 122 / .14); outline: 2px dashed #13457a; transform: translateY(-4px); }
+.part:has([fill="none"][stroke="#fff"]) svg rect { stroke: #13457a; }
+.part:has([fill="none"][stroke="#fff"]) svg text { fill: #13457a; }
+@media (hover: hover) { .part:hover { transform: translateY(-4px) rotate(-2deg); } }
+.bp-note-b { margin-top: 14px; text-align: center; }
+
+/* spec sheet */
+.spec { padding: 20px 22px; border: 2px solid var(--line); background: rgb(10 40 80 / .55); position: relative; }
+.spec::before, .spec::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid #ffe27a; }
+.spec::before { left: -8px; top: -8px; border-right: 0; border-bottom: 0; }
+.spec::after { right: -8px; bottom: -8px; border-left: 0; border-top: 0; }
+.spec-ref { font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.spec h3 { margin-top: 8px; font: 400 2.2rem/1.05 "Architects Daughter", cursive; color: #fff; }
+.spec-sub { margin-top: 4px; font-size: .875rem; }
+.spec-status { margin-left: 8px; padding: 2px 8px; border: 1.5px solid #6dffb0; border-radius: 999px; color: #6dffb0; font-size: .6875rem; text-transform: uppercase; letter-spacing: .08em; }
+.spec table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: .8125rem; }
+.spec th, .spec td { padding: 7px 8px; border: 1px solid rgb(255 255 255 / .45); text-align: left; vertical-align: top; }
+.spec th { width: 34%; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .6875rem; background: rgb(255 255 255 / .06); }
+.spec-note { margin-top: 14px; font: 400 1.25rem/1.3 "Architects Daughter", cursive; color: #ffe27a; }
+.spec .soon { margin-top: 10px; }
+.spec-link { display: inline-block; margin-top: 14px; color: #fff; font-size: .8125rem; }
+
+/* a cut-here line into the pets section */
+.w-ee::after {
+  content: "✂"; position: absolute; left: 0; right: 0; bottom: 18px; height: 0; border-top: 2px dashed rgb(255 255 255 / .75);
+  font-size: 1.6rem; line-height: 0; color: #fff; text-indent: 24px; padding-top: 0;
+}
+
+/* drawing title block */
+.title-block { margin: 56px 0 0 auto; border-collapse: collapse; font-size: .75rem; min-width: min(100%, 560px); }
+.title-block th, .title-block td { padding: 8px 10px; border: 2px solid var(--line); text-align: left; }
+.title-block th { font-size: .5625rem; letter-spacing: .12em; text-transform: uppercase; opacity: .8; font-weight: 400; }
+.title-block td { font: 400 1rem/1.1 "Architects Daughter", cursive; }
+
+@media (max-width: 900px) {
+  .bp-grid { grid-template-columns: minmax(0, 1fr); }
+  .bp-note-a { display: none; }
+}
+@media (max-width: 520px) {
+  .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .title-block { font-size: .625rem; }
+  .title-block th, .title-block td { padding: 6px; }
+}
+
+.bar[data-w="ee"] { --bar-bg: #13457a; --bar-fg: #eaf3ff; --bar-ac: #ffe27a; --bar-font: "Architects Daughter", cursive; --bar-size: 1.2rem; }
+.sw[data-w="ee"] { --sw-bg: #13457a; --sw-fg: #fff; background-image: linear-gradient(rgb(255 255 255 / .14) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .14) 1px, transparent 1px); background-size: 16px 16px; }
+.sw[data-w="ee"] strong { font: 400 1.6rem/1 "Architects Daughter", cursive; }

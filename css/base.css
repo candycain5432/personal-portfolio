@@ -1,0 +1,154 @@
+/* ============================================================================
+   base.css: fonts, the shared bar, the sections menu, the photo viewer.
+   Every section ("world") has its own stylesheet with its own look.
+   ========================================================================== */
+
+/* ---------- fonts (all SIL Open Font License) ---------- */
+@font-face { font-family: "Mona Sans"; src: url("../assets/fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: "Gochi Hand"; src: url("../assets/fonts/gochi-hand.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "B612 Mono"; src: url("../assets/fonts/b612-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "B612 Mono"; src: url("../assets/fonts/b612-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "UnifrakturMaguntia"; src: url("../assets/fonts/unifraktur.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Anton"; src: url("../assets/fonts/anton.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Old Standard TT"; src: url("../assets/fonts/old-standard-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Old Standard TT"; src: url("../assets/fonts/old-standard-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Old Standard TT"; src: url("../assets/fonts/old-standard-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Big Shoulders"; src: url("../assets/fonts/big-shoulders-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Big Shoulders"; src: url("../assets/fonts/big-shoulders-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Big Shoulders Stencil"; src: url("../assets/fonts/big-shoulders-stencil-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Press Start 2P"; src: url("../assets/fonts/press-start.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "VT323"; src: url("../assets/fonts/vt323.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Shrikhand"; src: url("../assets/fonts/shrikhand.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../assets/fonts/caveat-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../assets/fonts/caveat-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("../assets/fonts/fredoka-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("../assets/fonts/fredoka-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Limelight"; src: url("../assets/fonts/limelight.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Architects Daughter"; src: url("../assets/fonts/architects-daughter.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --mona: "Mona Sans", system-ui, sans-serif;
+  --mono: "B612 Mono", ui-monospace, monospace;
+  --hand: "Gochi Hand", cursive;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --pop: cubic-bezier(.3, 1.5, .5, 1);
+  --bar-h: 52px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html:has(dialog[open]) { overflow: hidden; }
+body { margin: 0; background: #111; color: #111; font: 400 1rem/1.5 var(--mona); overflow-x: clip; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid #ff6a00; outline-offset: 3px; }
+
+.skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; background: #111; color: #fff; border-radius: 8px; }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nojs { padding: 120px 24px; color: #fff; text-align: center; }
+
+/* ---------- every section ---------- */
+.world {
+  position: relative;
+  padding: calc(var(--bar-h) + 56px) clamp(16px, 5vw, 72px) 96px;
+  overflow: clip;
+  scroll-margin-top: 0;
+}
+.inner { max-width: 1180px; margin: 0 auto; position: relative; }
+
+/* "filling this in soon": each world restyles it */
+.soon {
+  display: inline-block; vertical-align: middle;
+  padding: 2px 8px; border: 1.5px dashed currentColor; border-radius: 999px;
+  font: 400 .6875rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  opacity: .75; white-space: nowrap;
+}
+
+/* ---------- the bar: it takes on the look of the section you're in ---------- */
+.bar {
+  --bar-bg: #efe9dc; --bar-fg: #1c1a18; --bar-ac: #b3261e; --bar-font: "Old Standard TT", serif; --bar-case: none; --bar-size: 1.05rem; --bar-track: 0;
+  position: fixed; inset: 0 0 auto; z-index: 40; height: var(--bar-h);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 0 clamp(12px, 3vw, 24px);
+  background: var(--bar-bg); color: var(--bar-fg);
+  border-bottom: 2px solid var(--bar-ac);
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease;
+}
+.bar-home {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  font: 800 1.05rem/1 var(--mona); letter-spacing: -.02em; text-decoration: none;
+}
+.bar-home span { font: 400 .6875rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.bar-label {
+  justify-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--bar-font); font-size: var(--bar-size); text-transform: var(--bar-case); letter-spacing: var(--bar-track);
+  color: var(--bar-fg);
+}
+.bar-label.swap { animation: bar-swap .35s var(--ease); }
+@keyframes bar-swap { from { opacity: 0; transform: translateY(8px); } }
+.bar-rooms {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 0 12px;
+  border: 2px solid currentColor; border-radius: 999px; background: transparent; cursor: pointer;
+  font: 700 .75rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.bar-dots { display: inline-flex; gap: 3px; }
+.bar-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--bar-ac); }
+.bar-dots i:nth-child(2) { background: currentColor; opacity: .55; }
+.bar-dots i:nth-child(3) { background: currentColor; opacity: .25; }
+@media (hover: hover) { .bar-rooms:hover { background: var(--bar-fg); color: var(--bar-bg); } }
+@media (max-width: 560px) {
+  .bar-home span { display: none; }
+  .bar-rooms { padding: 0 10px; font-size: 0; gap: 0; }
+  .bar-rooms .bar-dots { gap: 4px; }
+  .bar-rooms .bar-dots i { width: 8px; height: 8px; }
+}
+
+/* ---------- sections menu: one swatch per world ---------- */
+.rooms {
+  width: min(100% - 24px, 980px); max-height: min(100% - 24px, 760px);
+  margin: auto; padding: 0; border: 0; border-radius: 22px;
+  background: #fffdf8; color: #111; overflow: auto;
+  box-shadow: 0 30px 80px rgb(0 0 0 / .45);
+}
+.rooms::backdrop { background: rgb(10 10 12 / .55); backdrop-filter: blur(8px); }
+.rooms-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; background: #fffdf8; }
+.rooms-head p { font: 700 .75rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.rooms-x { width: 40px; height: 40px; border: 2px solid #111; border-radius: 50%; background: #fff; cursor: pointer; font-weight: 700; }
+.rooms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 0 18px 18px; }
+@media (max-width: 760px) { .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sw {
+  --sw-bg: #ddd; --sw-fg: #111;
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  min-height: 118px; padding: 12px 14px; border-radius: 14px; overflow: hidden;
+  background: var(--sw-bg); color: var(--sw-fg); text-decoration: none;
+  transition: transform .25s var(--pop);
+}
+.sw small { font: 700 .6875rem/1 var(--mono); letter-spacing: .08em; opacity: .75; }
+.sw strong { font-size: 1.35rem; line-height: 1.05; }
+@media (hover: hover) { .sw:hover { transform: translateY(-3px) rotate(-1deg); } }
+.sw[aria-current] { outline: 3px solid #ff6a00; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rooms[open] { animation: rooms-in .3s var(--ease); }
+  .rooms[open] .sw { animation: rooms-in .4s var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
+}
+@keyframes rooms-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+/* ---------- photo viewer ---------- */
+.viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; place-items: center; }
+.viewer[open] { display: grid; }
+.viewer::backdrop { background: rgb(8 8 10 / .9); }
+.viewer img { max-width: min(94vw, 1400px); max-height: 88vh; border-radius: 6px; object-fit: contain; }
+.viewer-x { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; cursor: pointer; font-weight: 700; }
+[data-zoom] { cursor: zoom-in; }
+
+/* things that animate in when their section shows up */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

@@ -1,0 +1,83 @@
+/* ============ 4. GAMES: arcade save-select ============ */
+.w-games {
+  --bg: #0a0a1f; --fg: #e8f0ff; --yel: #ffd400; --cy: #33e1ff; --mag: #ff3d9a; --dim: #5d6a9a;
+  background: radial-gradient(120% 80% at 50% 30%, #17174a, var(--bg) 70%);
+  color: var(--fg);
+  padding-bottom: 130px;
+  font: 400 1.5rem/1.15 VT323, monospace;
+}
+/* scanlines and a CRT vignette */
+.w-games::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / .28) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 100% at 50% 50%, transparent 60%, rgb(0 0 0 / .55));
+}
+.hud { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 .75rem/1.6 "Press Start 2P", monospace; color: var(--mag); }
+.hud b { color: var(--fg); font-weight: 400; }
+.w-games h2 {
+  margin-top: 34px; text-align: center;
+  font: 400 clamp(1.4rem, 4.6vw, 3.4rem)/1.2 "Press Start 2P", monospace; text-transform: uppercase; color: var(--yel);
+  text-shadow: 4px 4px 0 #b3261e, 0 0 24px rgb(255 212 0 / .45);
+}
+.cur { color: var(--fg); }
+@media (prefers-reduced-motion: no-preference) {
+  .cur, .load span { animation: blink 1s steps(1) infinite; }
+  .press { animation: blink 1.2s steps(1) infinite; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.arcade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 34px; margin-top: 48px; }
+/* chunky pixel borders */
+.slot, .screen {
+  box-shadow: 0 -4px 0 0 var(--c, var(--dim)), 0 4px 0 0 var(--c, var(--dim)), -4px 0 0 0 var(--c, var(--dim)), 4px 0 0 0 var(--c, var(--dim));
+}
+.slots { display: grid; gap: 22px; padding: 4px; outline-offset: 10px; }
+.slot {
+  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "no title" "no meta"; gap: 2px 16px; align-items: center;
+  padding: 12px 16px 12px 40px; background: rgb(10 10 31 / .85); cursor: pointer;
+  transition: transform .15s steps(2);
+}
+.slot-no { grid-area: no; font: 400 .625rem/1.4 "Press Start 2P", monospace; color: var(--dim); }
+.slot-title { grid-area: title; font-size: 1.75rem; line-height: 1; }
+.slot-meta { grid-area: meta; font-size: 1.15rem; color: var(--dim); }
+.slot::before { content: "▶"; position: absolute; left: 12px; top: 50%; translate: 0 -50%; font-size: 1.2rem; color: var(--yel); opacity: 0; }
+.slot.on { --c: var(--yel); background: #1b1b52; }
+.slot.on::before { opacity: 1; }
+.slot.on .slot-no { color: var(--yel); }
+.slot.on .slot-meta { color: var(--cy); }
+@media (hover: hover) { .slot:hover { --c: var(--cy); } }
+
+.screen { --c: var(--cy); position: relative; min-height: 300px; padding: 24px 26px; background: #050514; }
+.load { display: none; position: absolute; inset: 0; place-content: center; text-align: center; font: 400 1rem/1 "Press Start 2P", monospace; color: var(--yel); }
+.loading .load { display: grid; }
+.loading .file { visibility: hidden; }
+.file-slot { font: 400 .625rem/1 "Press Start 2P", monospace; color: var(--mag); }
+.file-title { margin: 14px 0 18px; font: 400 clamp(1.1rem, 2.6vw, 1.8rem)/1.3 "Press Start 2P", monospace; color: var(--fg); text-shadow: 3px 3px 0 var(--mag); overflow-wrap: anywhere; }
+.file-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.file-stats div { padding: 6px 10px; border: 2px dashed var(--dim); }
+.file-stats dt { font: 400 .5625rem/1.4 "Press Start 2P", monospace; color: var(--dim); text-transform: uppercase; }
+.file-stats dd { margin: 4px 0 0; font-size: 1.5rem; color: var(--cy); }
+.file-take { min-height: 2.4em; font-size: 1.65rem; line-height: 1.15; }
+.file-take::after { content: "█"; margin-left: 2px; color: var(--yel); }
+.file-soon { margin-top: 14px; font-size: 1.25rem; color: var(--yel); }
+.press { display: block; width: fit-content; margin: 56px auto 0; font: 400 1rem/1 "Press Start 2P", monospace; color: var(--fg); text-decoration: none; text-transform: uppercase; }
+
+@media (max-width: 860px) {
+  .arcade { grid-template-columns: minmax(0, 1fr); }
+  .hud span:nth-child(3) { display: none; }
+}
+
+/* a pixel staircase down into the TV guide's blue */
+.w-games .pixels {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 4;
+  background:
+    linear-gradient(#1b2a8a 0 0) 0 100% / 100% 16px no-repeat,
+    repeating-linear-gradient(90deg, #1b2a8a 0 32px, transparent 32px 64px) 0 100% / 100% 32px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 16px, #1b2a8a 16px 32px, transparent 32px 96px) 0 100% / 100% 48px no-repeat;
+}
+
+.bar[data-w="games"] { --bar-bg: #0a0a1f; --bar-fg: #e8f0ff; --bar-ac: #ffd400; --bar-font: "Press Start 2P", monospace; --bar-size: .75rem; --bar-case: uppercase; }
+.bar[data-w="games"] .bar-label { color: #ffd400; }
+.sw[data-w="games"] { --sw-bg: #0a0a1f; --sw-fg: #ffd400; }
+.sw[data-w="games"] strong { font: 400 1rem/1.3 "Press Start 2P", monospace; text-transform: uppercase; }
