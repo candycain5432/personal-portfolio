@@ -117,7 +117,7 @@ html.s0 #site *, html.s0 .nav *, html.s0 .nav, html.s0 .foot, html.s0 .foot *, h
   color: var(--tty-ok) !important; background: transparent !important; border-color: rgb(78 224 122 / .35) !important;
   box-shadow: none !important; text-shadow: none !important; rotate: 0deg !important; -webkit-text-stroke: 0 !important;
 }
-html.s0 #site img, html.s0 .table img { filter: grayscale(1) brightness(.35) contrast(2) sepia(1) hue-rotate(70deg) saturate(3); }
+html.s0 #site img, html.s0 #site video, html.s0 .table img, html.s0 .table canvas { filter: grayscale(1) brightness(.35) contrast(2) sepia(1) hue-rotate(70deg) saturate(3); }
 html.s0 #site *::before, html.s0 #site *::after, html.s1 #site *::before, html.s1 #site *::after,
 html.s0 .table *::before, html.s0 .table *::after, html.s1 .table *::before, html.s1 .table *::after { opacity: 0 !important; }
 html.s1 body { background: var(--paper) !important; }
@@ -125,8 +125,8 @@ html.s1 #site *, html.s1 .nav, html.s1 .nav *, html.s1 .table, html.s1 .table * 
   font-family: var(--mono) !important; font-weight: 400 !important; font-style: normal !important; letter-spacing: 0 !important;
   box-shadow: none !important; rotate: 0deg !important; background-color: transparent !important; text-shadow: none !important;
 }
-html.s1 #site img, html.s1 .table img { filter: grayscale(1) contrast(1.6) blur(1.5px); }
-html.s2 #site img, html.s2 .table img { filter: grayscale(1); }
+html.s1 #site img, html.s1 #site video, html.s1 .table img, html.s1 .table canvas { filter: grayscale(1) contrast(1.6) blur(1.5px); }
+html.s2 #site img, html.s2 #site video, html.s2 .table img, html.s2 .table canvas { filter: grayscale(1); }
 html.glitch #site, html.glitch .nav, html.glitch .table { animation: rgb .16s steps(2) 1; }
 @keyframes rgb {
   0% { filter: drop-shadow(5px 0 0 rgb(255 0 60 / .8)) drop-shadow(-5px 0 0 rgb(0 200 255 / .8)); translate: -8px 0; }
@@ -168,11 +168,21 @@ html.glitch #site, html.glitch .nav, html.glitch .table { animation: rgb .16s st
   transition: rotate .4s var(--pop), scale .4s var(--pop);
 }
 .pol::before { content: ""; position: absolute; left: 50%; top: -12px; z-index: 2; width: 84px; height: 24px; margin-left: -42px; background: rgb(255 201 40 / .72); rotate: calc(var(--tilt, -2deg) * -2); }
-.pol img { width: 100%; height: 100%; aspect-ratio: var(--ar, 4 / 3); object-fit: cover; background: #e9e4da; }
+.pol img, .pol video, .pol canvas { display: block; width: 100%; height: 100%; aspect-ratio: var(--ar, 4 / 3); object-fit: cover; background: #e9e4da; }
+/* a clip: a short looping video in a polaroid, with a pause button in the corner */
+.live-btn {
+  position: absolute; right: 20px; top: 20px; z-index: 2; width: 38px; height: 38px; padding: 0;
+  border: 2px solid var(--paper); border-radius: 50%; background: rgb(21 32 43 / .6); cursor: pointer;
+}
+.live-btn::before, .live-btn::after { content: ""; position: absolute; top: 11px; width: 4px; height: 12px; border-radius: 1px; background: var(--paper); }
+.live-btn::before { left: 11px; } .live-btn::after { right: 11px; }
+.held .live-btn::before { left: 13px; top: 10px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent var(--paper); }
+.held .live-btn::after { display: none; }
+@media (hover: hover) { .live-btn:hover { background: var(--ink); } }
 .pol figcaption { padding: 8px 4px 12px; text-align: center; font: 400 1.3rem/1.1 var(--hand); }
 .pol a { display: block; }
 @media (hover: hover) { .pol:hover { rotate: 0deg; scale: 1.025; z-index: 3; } }
-.tall { --ar: 3 / 4; } .wide { --ar: 4 / 3; } .square { --ar: 1; }
+.tall { --ar: 3 / 4; } .wide { --ar: 4 / 3; } .square { --ar: 1; } .story { --ar: 9 / 16; } .cine { --ar: 16 / 9; }
 [data-zoom] { cursor: zoom-in; }
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; text-decoration: none; cursor: pointer; }
 .btn-orange { background: var(--orange); }

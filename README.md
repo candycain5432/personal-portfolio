@@ -85,7 +85,12 @@ Everything is in **`js/data.js`**. Straight quotes are fine there.
   "82nd → 31st" tag, like Browns Creek.
 - **Range:** `holes` are `[x, y]` spots on the target, in rings from the centre.
 - **Photos** anywhere: `src` (shown), `full` (opens when clicked), `caption`, `alt`, and a
-  `shape` of `tall`, `wide` or `square`.
+  `shape` of `tall`, `wide`, `square`, `story` (a tall phone video) or `cine` (16:9).
+- **Clips:** a photo with `clip: "assets/img/….mp4"` is a short looping video with no sound
+  (`src` is its first frame). It has a pause button, and stays paused for anyone with
+  "reduce motion" turned on. In the bend versions, a photo of the page shows the clip's frame,
+  and bending into it carries on from that frame.
+- **Videos** (YouTube): `id`, `label`, a `still` image, and an optional `start` in seconds.
 
 ## Photos
 
@@ -98,6 +103,13 @@ python3 tools/photo.py ~/Pictures/IMG_1234.HEIC fishing-trip --shape wide
 ```
 
 Then point a `src` (and `full`) in `js/data.js` at the new files.
+
+GIFs and short phone videos work the same way and come out as a clip (an MP4 of about 2 MB at
+most, with no sound and no location, plus its first frame as a `.webp`). That needs ffmpeg:
+
+```bash
+python3 tools/photo.py ~/Downloads/range.gif range-day
+```
 
 ## Files
 

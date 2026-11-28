@@ -125,6 +125,8 @@
 .rev-more { display: grid; gap: clamp(44px, 6vw, 72px); margin-top: clamp(44px, 6vw, 76px); }
 .rev-more .race-sum, .rev-more .plates + .sec-cta, .rev-more .sec-cta { margin-top: 0; }
 .rev-more > .duo { max-width: 940px; }
+.rev-more > .vids.one { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+.rev-side .rules { justify-self: start; width: 100%; max-width: 420px; }
 .rev-more .trio { margin-bottom: 0; }
 @media (max-width: 860px) {
   .rev-top { grid-template-columns: minmax(0, 1fr); }
@@ -191,3 +193,15 @@
 .snap-stars { display: block; width: fit-content; margin-top: 10px; font-size: 1.15rem; letter-spacing: .04em; --star: #4b3c25; --star-off: rgb(75 60 37 / .22); }
 .snap-stars.none { visibility: hidden; }
 @media (max-width: 860px) { .snap-stars { font-size: .9rem; margin-top: 7px; } }
+
+/* on a phone, a review's camera roll goes two across instead of one long column */
+@media (max-width: 560px) {
+  .rev .roll { columns: 2; column-gap: 14px; }
+  .rev .roll .pol { margin: 10px 0 18px; padding: 6px 6px 0; }
+  .rev .roll .pol::before { width: 56px; height: 18px; margin-left: -28px; top: -9px; }
+  .rev .roll .pol figcaption { padding: 6px 2px 9px; font-size: 1.05rem; }
+  .rev .roll .live-btn { right: 12px; top: 12px; width: 32px; height: 32px; }
+  .rev .roll .live-btn::before, .rev .roll .live-btn::after { top: 8px; }
+  .rev .roll .live-btn::before { left: 8px; } .rev .roll .live-btn::after { right: 8px; }
+  .rev .roll .held .live-btn::before { left: 10px; top: 7px; }
+}

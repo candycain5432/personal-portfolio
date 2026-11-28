@@ -42,6 +42,42 @@
   // the section you're looking at when scrolled to y
   const shotAt = y => { let k = 0; shots.forEach((s, i) => { if (targetY(s) <= y + 2) k = i; }); return k; };
 
+  /* Clips (short looping videos): a photo doesn't move, so in a photo each clip becomes a
+     still of the frame it's on, and remembers that moment (data-t). Bending into the page
+     starts the real clip from that same frame. */
+  const realClips = () => $$("#reality video[data-clip]");
+  const pauseClips = () => realClips().forEach(v => v.pause());
+  function freezeClips(src, copy) {
+    const real = $$("video", src);
+    $$("video", copy).forEach((v, k) => {
+      const rv = real[k];
+      let still;
+      if (rv && rv.readyState >= 2 && rv.currentTime > 0) {
+        still = document.createElement("canvas");
+        still.width = rv.videoWidth;
+        still.height = rv.videoHeight;
+        still.getContext("2d").drawImage(rv, 0, 0);
+        still.dataset.t = rv.currentTime;
+      } else {
+        still = document.createElement("img");
+        still.src = v.poster;
+        still.alt = "";
+        still.dataset.t = 0;
+      }
+      still.dataset.clip = v.dataset.clip;
+      v.replaceWith(still);
+    });
+  }
+  // move a clip to time t, and wait until that frame is ready (or give up after a moment)
+  const seek = (v, t) => new Promise(done => {
+    const finish = () => { clearTimeout(timer); done(); };
+    const timer = setTimeout(finish, 600);
+    v.pause();
+    if (v.readyState >= 2 && Math.abs(v.currentTime - t) < .01) return finish();
+    v.addEventListener("seeked", finish, { once: true });
+    v.currentTime = t;
+  });
+
   /* An exact, live copy of what the screen shows when the page is scrolled to y:
      the page background, the parts of the page in view, and the nav on top. */
   function photograph(box, y, width) {
@@ -67,6 +103,7 @@
       const top = docTop(el), bottom = top + el.offsetHeight;
       if (bottom <= y + navH || top >= y + vh) continue;
       const c = el.cloneNode(true);
+      freezeClips(el, c);
       c.classList.add("shot-blk");
       c.style.top = top - y + "px";
       live.appendChild(c);
@@ -179,7 +216,9 @@
     // the real page waits behind everything, scrolled to the spot in the photo
     scrollTo({ top: y, behavior: "instant" });
     const inView = $$("#reality img").filter(img => { const r = img.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
-    const ready = Promise.all(inView.map(img => img.decode().catch(() => {})));
+    const clips = $$("[data-clip]", frame).map(c => [c, realClips().find(v => v.dataset.clip === c.dataset.clip)]).filter(([, v]) => v);
+    const ready = Promise.all(inView.map(img => img.decode().catch(() => {}))
+      .concat(clips.map(([c, v]) => seek(v, +c.dataset.t || 0))));
 
     if (!REDUCED) {
       const zoom = photo.animate([{ transform: "none" }, { transform: fullScreen() }],
@@ -202,6 +241,7 @@
     back.classList.add("late");
     back.hidden = false;
     root.classList.add("landed");
+    $$("#reality .live:not(.held) video").forEach(v => v.play().catch(() => {}));
     busy = false;
   }
   // hover effects come back as soon as you actually move or scroll
@@ -217,6 +257,7 @@
     vf.classList.add("no-pop");
     vf.hidden = false;
     show(shotAt(y), y);
+    pauseClips();
     hideControls(true);
     back.hidden = true;
     back.classList.remove("late");
@@ -244,6 +285,9 @@
     // the files version keeps "log out" next to it, so the whole intro can be replayed
     if (FILES) { out.textContent = "log out"; out.before(b, " · "); } else out.replaceWith(b);
   }
+
+  // the clips don't play behind the table
+  if (root.classList.contains("on-table")) pauseClips();
 
   // a link straight to a section skips the table
   if (!root.classList.contains("on-table")) {

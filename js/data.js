@@ -42,6 +42,25 @@ const BOOKS = [
   { title: "Where the Red Fern Grows", by: "Wilson Rawls", cover: "assets/img/covers/book-where-the-red-fern-grows.webp" },
 ];
 
+// Range day. A clip is a photo with `clip:` (a short looping video, no sound): `src` is its
+// first frame. tools/photo.py makes both from a GIF or a phone video.
+const RANGE = [
+  { src: "assets/img/range-standing.webp", clip: "assets/img/range-standing.mp4", caption: "range day", shape: "story",
+    alt: "William firing a rifle standing up, then sitting in the grass, at an outdoor range in the woods" },
+  { src: "assets/img/range-target.webp", full: "assets/img/range-target-full.webp", caption: "the target", shape: "tall",
+    alt: "A red and black silhouette target with a tight group of bullet holes in the chest, some covered with tan pasters" },
+  { src: "assets/img/range-rifle.webp", full: "assets/img/range-rifle-full.webp", caption: "set up", shape: "tall",
+    alt: "A black rifle with a scope on a bipod, lying on a striped blanket on the sand" },
+  { src: "assets/img/range-bench.webp", clip: "assets/img/range-bench.mp4", caption: "off the bench", shape: "cine",
+    alt: "William shooting a rifle from a wooden bench at an outdoor range, wearing ear protection" },
+  { src: "assets/img/range-ammo.webp", full: "assets/img/range-ammo-full.webp", caption: "ammo", shape: "tall",
+    alt: "A hand holding brass rifle cartridges over an open box of ammunition" },
+  { src: "assets/img/range-pistol.webp", full: "assets/img/range-pistol-full.webp", caption: "with the red dot", shape: "tall",
+    alt: "A hand holding a black pistol with a red dot sight, over a wood floor" },
+  { src: "assets/img/range-pistol-2.webp", full: "assets/img/range-pistol-2-full.webp", shape: "tall",
+    alt: "The same pistol with the red dot sight, from the other side" },
+];
+
 // Race results straight from Strava, used by both the plain site and the reviews.
 // Add start / place / field for the "82nd → 31st" tag.
 const RACES = [
@@ -146,11 +165,8 @@ window.LIFE = {
         "Finger off the trigger until you're ready to shoot",
         "Know your target and what's beyond it",
       ],
-      // holes: [x, y] from the centre of the target, in rings. Leave empty for a fresh target.
-      targets: [
-        { title: "Rifle", detail: "Rifle, 25 yd", note: "best group so far", holes: [[0.2, -0.1], [-0.3, 0.2], [0.1, 0.4], [0.5, 0.1], [-0.1, -0.4]], soon: true },
-        { title: "Pistol", detail: "Pistol, 7 yd", note: "", holes: [[0.8, 0.6], [1.1, -0.4], [-0.6, 1.2], [0.2, 0.9], [-1.3, -0.2]], soon: true },
-      ],
+      // photos (and clips) from the range, shown next to the rules
+      photos: RANGE,
     },
 
     {
@@ -228,7 +244,7 @@ window.LIFE = {
      (paragraphs), it (the name in "I give ___", if it isn't just the title in
      lower case), and then any of: photos, layout ("mosaic" or "row"), races,
      covers { kind: album | book | poster | game, items }, targets + rules,
-     list (projects), link { label, href }, videos, code.
+     list (projects), link { label, href }, videos { id, start, label, still }, code.
      ========================================================================== */
   reviewHero: {
     sub: "Everything I do when I'm not working, reviewed on a five-star scale. The idea comes from John Green's The Anthropocene Reviewed.",
@@ -280,11 +296,7 @@ window.LIFE = {
         "Finger off the trigger until you're ready to shoot",
         "Know your target and what's beyond it",
       ],
-      // holes: [x, y] from the centre of the target, in rings
-      targets: [
-        { detail: "Rifle, 25 yd", note: "best group so far", holes: [[0.2, -0.1], [-0.3, 0.2], [0.1, 0.4], [0.5, 0.1], [-0.1, -0.4]] },
-        { detail: "Pistol, 7 yd", note: "", holes: [[0.8, 0.6], [1.1, -0.4], [-0.6, 1.2], [0.2, 0.9], [-1.3, -0.2]] },
-      ],
+      photos: RANGE,
     },
     {
       id: "animation", nav: "3D", title: "3D animation", stars: 4.5, draft: true,
@@ -305,9 +317,12 @@ window.LIFE = {
         "I write code most days: games in Python, firmware for Arduino projects, and a tool that sorts my RAW photos so I don't have to. It's the closest thing I know to building something out of nothing.",
         "Most of what I make is on williamcain.net. Five stars, bugs included.",
       ],
-      photos: [
-        { src: "assets/img/pysino.webp", full: "assets/img/pysino-full.webp", caption: "Pysino, mid-build", shape: "wide",
-          alt: "A monitor in a dark room showing code in an editor next to a terminal" },
+      // start: where the video starts, in seconds (optional)
+      videos: [
+        { id: "xupXCG6_o4E", start: 35, label: "Starting out", still: "assets/img/code-starting-out.webp",
+          alt: "VS Code on a Windows desktop, building a product page for a clothing store, with the page open beside it" },
+        { id: "pVtnyXKyhVU", label: "A year later", still: "assets/img/code-a-year-later.webp",
+          alt: "Neovim and a git panel side by side on an Arch Linux desktop, editing the Python code for Cull" },
       ],
       list: [
         { title: "Pysino", detail: "a game engine in Python", href: "https://williamcain.net/#p-pysino" },
@@ -380,6 +395,10 @@ window.LIFE = {
           alt: "William at the controls of a Cessna 172 in flight, wearing a headset, with farmland far below" },
         { src: "assets/img/flying-ramp.webp", full: "assets/img/flying-ramp-full.webp", caption: "me + a Cessna 172", shape: "tall",
           alt: "William standing on an airport ramp in front of a white Cessna 172" },
+      ],
+      videos: [
+        { id: "mlVb7I5GNlI", label: "First A320neo flight in a year (in the sim)", still: "assets/img/fly-a320-sim.webp",
+          alt: "The tablet in a Flight Simulator A320neo cockpit at Denver, setting up the pushback" },
       ],
     },
     {

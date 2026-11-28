@@ -20,10 +20,15 @@
   const t = s => esc(smart(s));
   const soon = (item, label = "filling this in soon") => item && item.soon ? ` <span class="soon">${esc(label)}</span>` : "";
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // a clip (p.clip) is a short muted video that loops, with a button to pause it.
+  // With "reduce motion" on, it waits on its first frame until someone presses play.
+  const clip = p => `
+      <video src="${esc(p.clip)}" poster="${esc(p.src)}" data-clip="${esc(p.clip)}" muted loop playsinline preload="auto"${REDUCED ? "" : " autoplay"} aria-label="${esc(p.alt || "")}"></video>
+      <button class="live-btn" type="button" aria-label="${REDUCED ? "Play" : "Pause"} the clip"></button>`;
   const pol = (p, extra = "") => `
-    <figure class="pol ${esc(p.shape || "")} ${extra}">
+    <figure class="pol ${esc(p.shape || "")}${p.clip ? ` live${REDUCED ? " held" : ""}` : ""} ${extra}">
       ${p.full ? `<a href="${esc(p.full)}" data-zoom="${esc(p.full)}" aria-label="${esc(p.alt)} (opens larger)">` : ""}
-      <img src="${esc(p.src)}" alt="${esc(p.alt || "")}" loading="lazy">
+      ${p.clip ? clip(p) : `<img src="${esc(p.src)}" alt="${esc(p.alt || "")}" loading="lazy">`}
       ${p.full ? "</a>" : ""}
       ${p.caption ? `<figcaption>${t(p.caption)}</figcaption>` : ""}
     </figure>`;
@@ -102,13 +107,16 @@
         </li>`).join("")}
     </ul>`;
 
-  const range = (targets, rules) => {
+  const rulesCard = rules => `<div class="rules"><h3>Range rules</h3><ol>${rules.map(r => `<li>${t(r)}</li>`).join("")}</ol></div>`;
+  // photos of the range (or, without any, drawn targets) next to the rules
+  const range = (targets, rules, photos) => {
     const target = tg => `
       <svg viewBox="-6 -6 12 12" aria-hidden="true">
         ${[5, 4, 3, 2, 1].map(r => `<circle r="${r}" class="${r <= 2 ? "ring-in" : "ring"}"/>`).join("")}
         <circle r=".35" class="xring"/><path d="M-5.6 0 H5.6 M0 -5.6 V5.6" class="cross"/>
         ${(tg.holes || []).map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r=".26" class="hole-rim"/><circle r=".17" class="hole"/></g>`).join("")}
       </svg>`;
+    if (photos && photos.length) return `<div class="range">${photoSet(photos)}${rulesCard(rules)}</div>`;
     return `
       <div class="range">
         <div class="targets">
@@ -118,10 +126,10 @@
               <figcaption><b>${t(tg.detail)}</b>${tg.note ? `<span>${t(tg.note)}</span>` : ""}${soon(tg, "soon")}</figcaption>
             </figure>`).join("")}
         </div>
-        <div class="rules"><h3>Range rules</h3><ol>${rules.map(r => `<li>${t(r)}</li>`).join("")}</ol></div>
+        ${rulesCard(rules)}
       </div>`;
   };
-  R.range = s => range(s.targets, s.rules);
+  R.range = s => range(s.targets || [], s.rules, s.photos);
 
   R.bench = s => `
     <p class="sub">The head unit swap, start to finish</p>
@@ -161,10 +169,10 @@
     return `<div class="${kind}">${ps.map(p => pol(p)).join("")}</div>`;
   };
   const videos = vs => `
-    <div class="duo vids">
+    <div class="duo vids${vs.length === 1 ? " one" : ""}">
       ${vs.map(v => `
-        <figure class="pol wide vid">
-          <a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">
+        <figure class="pol cine vid">
+          <a href="https://www.youtube.com/watch?v=${esc(v.id)}${v.start ? `&amp;t=${+v.start}s` : ""}" target="_blank" rel="noopener">
             <img src="${esc(v.still)}" alt="${esc(v.alt)}" loading="lazy"><span class="play" aria-hidden="true"></span>
           </a>
           <figcaption>${t(v.label)} ↗</figcaption>
@@ -184,6 +192,7 @@
     if (s.code) side.push(`<pre class="code" aria-label="Terminal"><code>${esc(s.code)}</code></pre>`);
     if (s.races) below.push(races(s.races));
     if (s.targets) below.push(range(s.targets, s.rules || []));
+    else if (s.rules) side.push(rulesCard(s.rules));
     if (s.videos) below.push(videos(s.videos));
     if (s.list) below.push(projects(s.list));
     if (s.link) below.push(`<div class="sec-cta"><a class="btn" href="${esc(s.link.href)}">${t(s.link.label)} <span aria-hidden="true">↗</span></a></div>`);
@@ -249,6 +258,16 @@
     viewer.showModal();
   });
   viewer.addEventListener("click", () => viewer.close());
+
+  // clips: the button pauses and plays. "held" means someone paused it, so nothing restarts it.
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".live-btn");
+    if (!b) return;
+    const fig = b.closest(".live"), v = $("video", fig), hold = !fig.classList.contains("held");
+    fig.classList.toggle("held", hold);
+    b.setAttribute("aria-label", `${hold ? "Play" : "Pause"} the clip`);
+    if (hold) v.pause(); else v.play().catch(() => {});
+  });
 
   /* =========================================================================
      2. THE LOGIN TERMINAL
