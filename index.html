@@ -4,77 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>William Cain, off the clock</title>
-  <meta name="description" content="The personal side of William Cain: NICA mountain bike races, music, games, shows, fishing, the range, poker, electronics, and pets.">
-  <meta name="theme-color" content="#efe9dc">
+  <meta name="description" content="One day in William Cain's life, 6am to midnight: NICA mountain bike races, music, plane spotting, the range, electronics, games, shows, and the pets who run the house.">
+  <meta name="theme-color" content="#ffd9c2">
   <meta property="og:title" content="William Cain, off the clock">
-  <meta property="og:description" content="Races, records, games, shows, fish, cards, circuits, and pets.">
+  <meta property="og:description" content="One day in my life, 6am to midnight.">
   <meta property="og:image" content="https://life.williamcain.net/assets/og.jpg">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 
-  <link rel="preload" href="assets/fonts/unifraktur.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/old-standard-400.woff2" as="font" type="font/woff2" crossorigin>
-
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/front.css">
-  <link rel="stylesheet" href="css/nica.css">
-  <link rel="stylesheet" href="css/music.css">
-  <link rel="stylesheet" href="css/games.css">
-  <link rel="stylesheet" href="css/shows.css">
-  <link rel="stylesheet" href="css/fishing.css">
-  <link rel="stylesheet" href="css/shooting.css">
-  <link rel="stylesheet" href="css/poker.css">
-  <link rel="stylesheet" href="css/ee.css">
-  <link rel="stylesheet" href="css/pets.css">
-  <link rel="stylesheet" href="css/more.css">
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/gochi-hand.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
 
   <script src="js/data.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/worlds/front.js" defer></script>
-  <script src="js/worlds/nica.js" defer></script>
-  <script src="js/worlds/music.js" defer></script>
-  <script src="js/worlds/games.js" defer></script>
-  <script src="js/worlds/shows.js" defer></script>
-  <script src="js/worlds/fishing.js" defer></script>
-  <script src="js/worlds/shooting.js" defer></script>
-  <script src="js/worlds/poker.js" defer></script>
-  <script src="js/worlds/ee.js" defer></script>
-  <script src="js/worlds/pets.js" defer></script>
-  <script src="js/worlds/more.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#nica">Skip to the races</a>
+  <a class="skip" href="#day">Skip to the day</a>
 
-  <!-- one bar for the whole page; it dresses up as whichever section you're in -->
-  <header class="bar" id="bar" data-w="front">
-    <a class="bar-home" href="#front" aria-label="Back to the top">WC<span>off the clock</span></a>
-    <p class="bar-label" id="barLabel" aria-live="off">The Cain Gazette</p>
-    <button class="bar-rooms" id="roomsOpen" type="button" aria-haspopup="dialog" aria-controls="rooms">
-      <span class="bar-dots" aria-hidden="true"><i></i><i></i><i></i></span>Sections
+  <!-- the sky: its colours follow the time of the moment you're reading -->
+  <div class="sky" aria-hidden="true">
+    <div class="stars"></div>
+    <div class="orb"><i class="sun"></i><i class="moon"></i></div>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="https://williamcain.net" aria-label="williamcain.net, the main site">
+      <img src="assets/logo.svg" width="40" height="40" alt="">
+      <span>off the clock</span>
+    </a>
+    <button class="clock" id="clock" type="button" aria-haspopup="dialog" aria-controls="schedule">
+      <span class="clock-face" aria-hidden="true"><i class="hand-h"></i><i class="hand-m"></i></span>
+      <span class="clock-time" id="clockTime">5:45 am</span>
+      <span class="clock-label">schedule</span>
     </button>
   </header>
 
   <main>
-    <section class="world w-front" id="front" data-label="The Cain Gazette" data-name="Front page" aria-label="Front page"></section>
-    <section class="world w-nica" id="nica" data-label="Plate #864 · JV2" data-name="Racing" aria-labelledby="nica-h"></section>
-    <section class="world w-music" id="music" data-label="Now playing" data-name="Music" aria-labelledby="music-h"></section>
-    <section class="world w-games" id="games" data-label="Player 1" data-name="Games" aria-labelledby="games-h"></section>
-    <section class="world w-shows" id="shows" data-label="Ch 03 · On air" data-name="Shows" aria-labelledby="shows-h"></section>
-    <section class="world w-fishing" id="fishing" data-label="Catch log" data-name="Fishing" aria-labelledby="fishing-h"></section>
-    <section class="world w-shooting" id="shooting" data-label="Range card" data-name="Range" aria-labelledby="shooting-h"></section>
-    <section class="world w-poker" id="poker" data-label="Dealer: William" data-name="Poker" aria-labelledby="poker-h"></section>
-    <section class="world w-ee" id="ee" data-label="Sheet 9 of 12 · Rev A" data-name="Electronics" aria-labelledby="ee-h"></section>
-    <section class="world w-pets" id="pets" data-label="Pit crew" data-name="Pets" aria-labelledby="pets-h"></section>
-    <section class="world w-more" id="more" data-label="Misc." data-name="Everything else" aria-labelledby="more-h"></section>
-    <footer class="world w-end" id="end" data-label="That's a wrap" data-name="Say hi"></footer>
+    <section class="intro" id="top" aria-labelledby="intro-h"></section>
+    <ol class="day" id="day" aria-label="The day, hour by hour"></ol>
   </main>
 
-  <dialog class="rooms" id="rooms" aria-label="Sections">
-    <div class="rooms-head">
-      <p>Pick a section</p>
-      <button class="rooms-x" type="button" data-close aria-label="Close">✕</button>
+  <dialog class="schedule" id="schedule" aria-labelledby="schedule-h">
+    <div class="sched-paper">
+      <button class="sched-x" type="button" data-close aria-label="Close">✕</button>
+      <h2 id="schedule-h">Today's schedule</h2>
+      <ol class="sched-list" id="schedList"></ol>
     </div>
-    <nav class="rooms-grid" id="roomsGrid" aria-label="Sections"></nav>
   </dialog>
 
   <dialog class="viewer" id="viewer" aria-label="Photo">
@@ -82,6 +57,6 @@
     <img id="viewerImg" alt="">
   </dialog>
 
-  <noscript><p class="nojs">This page builds itself with JavaScript. Turn it on to see everything.</p></noscript>
+  <noscript><p class="nojs">This page builds itself with JavaScript. Turn it on to see the day.</p></noscript>
 </body>
 </html>

@@ -1,45 +1,48 @@
 # personal-portfolio
 
 The personal side of William Cain, at [life.williamcain.net](https://life.williamcain.net).
-The professional one is [williamcain.net](https://williamcain.net).
+The professional one is [williamcain.net](https://williamcain.net), and this site uses the same
+look: the same colours, fonts, tape, polaroids and stickers.
 
-Every section is its own little world with its own look, and the bar at the top dresses up
-as whichever one you're in:
+## The idea
 
-| # | Section | Looks like | Try |
-|---|---|---|---|
-| 1 | Front page | a newspaper, *The Cain Gazette* | the headlines and index link to each section |
-| 2 | Racing | a NICA race-day poster with a number plate per race | stats come from Strava |
-| 3 | Music | a record store crate and a turntable | arrows, swipe, or click a sleeve |
-| 4 | Games | an arcade save-select screen | pick a save slot |
-| 5 | Shows | a 90s cable channel guide | click a listing to change the channel |
-| 6 | Fishing | a lake at dawn, a catch log, a tackle box | open the tackle box, pick a lure |
-| 7 | Range | paper targets on a plywood board | tap a target to look closer |
-| 8 | Poker | a felt table | flip all five cards |
-| 9 | Electronics | a blueprint with a breadboard | tap a part for its spec sheet |
-| 10 | Pets | pet passports | |
-| 11 | Everything else | stickers on a cooler | tap a sticker to flip it |
-| 12 | Sign-off | | |
+The page is **one day, 6am to midnight**. Each hobby shows up at its time of day, the sky
+behind the page goes from sunrise to night as you scroll, and the clock in the corner keeps
+time. Tap the clock for "Today's schedule" to jump to any part of the day.
+
+| Time | Moment | Try |
+|---|---|---|
+| 6:00 am | Wake-up crew (the pets, Red Bull #1) | |
+| 7:30 am | Load up: the car stereo plays the albums | ⏮ ⏯ ⏭ or tap a track |
+| 9:00 am | Race day: NICA plates from Strava | the Strava button |
+| 11:30 am | Refuel | |
+| 1:00 pm | Plane spotting | |
+| 3:00 pm | Range day | tap a target to look closer |
+| 5:00 pm | Workbench | tap a part on the breadboard |
+| 7:00 pm | Squad up: games | |
+| 9:00 pm | One more episode: shows | turn the TV knob or tap a show |
+| 11:00 pm | Still up: the Kali quote and stickers | tap a sticker to flip it |
+| 12:00 am | Lights out | |
 
 Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub Pages.
 
 ## Editing
 
-Everything you'd want to change is in **`js/data.js`**. Straight quotes are fine there.
+Everything is in **`js/data.js`**. Straight quotes are fine there.
 
+- `day` is the list of moments. Each has a `time` (24-hour, `"HH:MM"`), an `id` for links,
+  a `title`, a handwritten `note`, and a `kind` that picks the card. Change the times and the
+  sky and clock follow.
 - Anything with `soon: true` shows a small "filling this in soon" tag. Fill in the real
   details, then delete that line.
-- **Music:** each record has `artist`, `album`, `year`, two `colors` for the sleeve art, and
-  a `note` for the handwritten staff-pick card.
-- **Games:** `title`, `platform`, `hours`, `rank`, `genre`, and a one-line `take`.
-- **Shows:** `title`, `genre`, `stars` (out of 5), a `note`, and two `colors` for the TV screen.
-- **Racing:** each race has its Strava numbers. Add `start`, `place` and `field` to show
-  the "+places" stamp, like Browns Creek.
-- **Fishing:** `biggest.inches` sizes the fish on the tape measure (out of 30).
-- **Range:** `holes` are `[x, y]` spots on the target, measured in rings from the centre.
-- **Poker:** five cards, each with a rank, suit, title and text.
-- **Electronics:** each build has a `part` (radar, sensor, radio, or mystery) for the drawing.
-- **Pets:** name, species, breed, role, photo, and three silly stats out of 10.
+- **Music** (the 7:30 car stereo): `album`, `artist` and a `note` for each record.
+- **Races:** Strava numbers per race. Add `start`, `place` and `field` to show the "+places"
+  pill, like Browns Creek.
+- **Range:** `holes` are `[x, y]` spots on the target, in rings from the centre.
+- **Workbench:** each build has a `part` (radar, sensor, radio, or mystery) for the drawing,
+  and can have `photos`.
+- **Games**, **shows** and **pets** are lists you can add to.
+- **Stickers** (11pm): `front`, `back`, a pastel `color`, and an optional `href`.
 
 ## Photos
 
@@ -51,18 +54,19 @@ pip install pillow pillow-heif
 python3 tools/photo.py ~/Pictures/IMG_1234.HEIC fishing-trip --shape wide
 ```
 
+Then point a `src` (and `full`) in `js/data.js` at the new files.
+
 ## Files
 
 ```
-index.html              # the empty sections; the JS fills them in
-css/base.css            # fonts, the shared bar, the sections menu, the photo viewer
-css/<section>.css       # one stylesheet per section, so each look stays separate
-js/data.js              # ← all the content
-js/main.js              # shared helpers, the bar that changes per section, the menu
-js/worlds/<section>.js  # each section's markup and interaction
-assets/fonts/           # all self-hosted, SIL Open Font License
-assets/img/             # photos
-tools/photo.py          # gets a phone photo ready (and strips its location)
+index.html        # the page shell; the JS fills in the day
+css/styles.css    # everything, using williamcain.net's colours and fonts
+js/data.js        # ← all the content
+js/main.js        # builds the day, moves the sky and clock, runs the interactive bits
+assets/fonts/     # Mona Sans, Source Serif 4, Gochi Hand, B612 Mono (SIL Open Font License)
+assets/img/       # photos (mostly the same ones as the main site)
+assets/logo.svg   # the WC logo from the main site
+tools/photo.py    # gets a phone photo ready (and strips its location)
 ```
 
 ## Run it locally
@@ -82,9 +86,3 @@ Then open http://localhost:8000.
 4. Back in **Settings → Pages**, tick **Enforce HTTPS** once the certificate is ready.
 
 The `CNAME` file in this repo already says `life.williamcain.net`.
-
-## Fonts
-
-UnifrakturMaguntia, Anton, Old Standard TT, Big Shoulders, Big Shoulders Stencil,
-Press Start 2P, VT323, Shrikhand, Caveat, Limelight, Architects Daughter, Fredoka,
-Mona Sans, Gochi Hand and B612 Mono. All are under the SIL Open Font License.
