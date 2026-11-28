@@ -8,6 +8,8 @@
   "use strict";
 
   const D = window.LIFE;
+  // classified.html: the terminal opens case files, and the site is the reviews
+  const CLASSIFIED = document.body.dataset.mode === "classified";
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -35,20 +37,19 @@
       <div>
         <p class="hello">${t(H.hello)}</p>
         <h1 id="hero-h" tabindex="-1"><span>${t(D.me.first)},</span>off the clock</h1>
-        <p class="hero-sub">${t(H.sub)}</p>
+        <p class="hero-sub">${t(CLASSIFIED && D.reviewHero ? D.reviewHero.sub : H.sub)}</p>
         <p class="hero-aside">${t(H.aside)} <a href="${esc(D.me.main)}">williamcain.net</a> ↗</p>
       </div>
       <div class="hero-photos">${H.photos.map(p => pol(p)).join("")}</div>
     </div>`;
 
   const R = {};
-  R.racing = s => {
-    const rs = s.races, miles = rs.reduce((a, r) => a + r.mi, 0), feet = rs.reduce((a, r) => a + r.ft, 0);
+  const races = rs => {
+    const miles = rs.reduce((a, r) => a + r.mi, 0), feet = rs.reduce((a, r) => a + r.ft, 0);
     const best = rs.filter(r => r.start && r.place).map(r => r.start - r.place).sort((a, b) => b - a)[0];
     const ord = n => { const x = ["th", "st", "nd", "rd"], v = n % 100; return n + (x[(v - 20) % 10] || x[v] || x[0]); };
     const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
     return `
-      <div class="mosaic">${s.photos.map(p => pol(p)).join("")}</div>
       <p class="race-sum">The 2026 season: ${rs.length} races, ${miles.toFixed(1)} miles, ${feet.toLocaleString()} feet of climbing${best ? `, and <b>${best} riders passed</b> in one race` : ""}.</p>
       <ol class="plates" aria-label="Races">
         ${rs.map((r, i) => `
@@ -69,6 +70,7 @@
         <p class="hand">numbers from Strava</p>
       </div>`;
   };
+  R.racing = s => `<div class="mosaic">${s.photos.map(p => pol(p)).join("")}</div>${races(s.races)}`;
 
   R.music = s => `
     <ul class="records">
@@ -96,11 +98,11 @@
             ${x.poster ? `<img src="${esc(x.poster)}" alt="${esc(x.title)} poster" loading="lazy">` : `<span class="ph" aria-hidden="true">poster</span>`}
           </div>
           <b>${t(x.title)}${soon(x, "soon")}</b>
-          <span class="meta">${t(x.genre)} · <span class="stars" aria-label="${x.stars} out of 5">${"★".repeat(x.stars)}</span></span>
+          <span class="meta">${t(x.genre)}${x.stars ? ` · <span class="stars" aria-label="${x.stars} out of 5">${"★".repeat(x.stars)}</span>` : ""}</span>
         </li>`).join("")}
     </ul>`;
 
-  R.range = s => {
+  const range = (targets, rules) => {
     const target = tg => `
       <svg viewBox="-6 -6 12 12" aria-hidden="true">
         ${[5, 4, 3, 2, 1].map(r => `<circle r="${r}" class="${r <= 2 ? "ring-in" : "ring"}"/>`).join("")}
@@ -110,15 +112,16 @@
     return `
       <div class="range">
         <div class="targets">
-          ${s.targets.map((tg, i) => `
+          ${targets.map((tg, i) => `
             <figure class="tgt" style="--tilt:${i % 2 ? 2 : -2}deg">
               <div class="tgt-paper">${target(tg)}</div>
               <figcaption><b>${t(tg.detail)}</b>${tg.note ? `<span>${t(tg.note)}</span>` : ""}${soon(tg, "soon")}</figcaption>
             </figure>`).join("")}
         </div>
-        <div class="rules"><h3>Range rules</h3><ol>${s.rules.map(r => `<li>${t(r)}</li>`).join("")}</ol></div>
+        <div class="rules"><h3>Range rules</h3><ol>${rules.map(r => `<li>${t(r)}</li>`).join("")}</ol></div>
       </div>`;
   };
+  R.range = s => range(s.targets, s.rules);
 
   R.bench = s => `
     <p class="sub">The head unit swap, start to finish</p>
@@ -134,7 +137,77 @@
 
   R.roll = s => `<div class="roll">${s.photos.map(p => pol(p)).join("")}</div>`;
 
-  $("#sections").innerHTML = D.sections.map(s => `
+  /* ---- the reviews (classified.html): every hobby reviewed on a five-star scale ---- */
+  const WORDS = ["zero", "one", "two", "three", "four", "five"];
+  const starWords = n => {
+    const w = Math.floor(n), half = n - w >= .5;
+    if (!w && half) return "half a star";
+    return `${WORDS[w]}${half ? " and a half" : ""} star${w === 1 && !half ? "" : "s"}`;
+  };
+  const stars = (n, cls = "") => `<span class="stars ${cls}" style="--r:${+n || 0}" aria-hidden="true">★★★★★</span>`;
+  const covers = ({ kind, items }) => `
+    <ul class="covers covers-${esc(kind)}${items.length === 1 ? " one" : ""}" style="--n:${items.length}">
+      ${items.map((c, i) => `
+        <li class="cv" style="--tilt:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">
+          <div class="cv-art"><img src="${esc(c.src || c.cover)}" alt="${esc(c.title)} cover" loading="lazy"></div>
+          ${c.tag ? `<span class="cv-tag">${t(c.tag)}</span>` : ""}
+          <b>${t(c.title)}</b><span class="cv-sub">${t(c.sub)}</span>
+        </li>`).join("")}
+    </ul>`;
+  const photoSet = (ps, layout) => {
+    const kind = layout === "mosaic" ? "mosaic" : ps.length === 1 ? "solo" : ps.length === 2 ? "duo" : ps.length === 3 ? "trio" : ps.length === 4 ? "strip" : "roll";
+    return `<div class="${kind}">${ps.map(p => pol(p)).join("")}</div>`;
+  };
+  const videos = vs => `
+    <div class="duo vids">
+      ${vs.map(v => `
+        <figure class="pol wide vid">
+          <a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">
+            <img src="${esc(v.still)}" alt="${esc(v.alt)}" loading="lazy"><span class="play" aria-hidden="true"></span>
+          </a>
+          <figcaption>${t(v.label)} ↗</figcaption>
+        </figure>`).join("")}
+    </div>`;
+  const projects = ls => `
+    <ul class="builds" style="--n:${Math.min(ls.length, 4)}">
+      ${ls.map(b => `<li><b>${t(b.title)}</b><p>${t(b.detail)}</p>${b.href ? `<a href="${esc(b.href)}">On williamcain.net ↗</a>` : ""}</li>`).join("")}
+    </ul>`;
+
+  function review(s, i) {
+    const n = s.photos ? s.photos.length : 0;
+    // small things sit next to the writing; big things go underneath it
+    const side = [], below = [];
+    if (n) (n <= 2 && s.layout !== "row" ? side : below).push(photoSet(s.photos, s.layout));
+    if (s.covers) (s.covers.items.length === 1 ? side : below).push(covers(s.covers));
+    if (s.code) side.push(`<pre class="code" aria-label="Terminal"><code>${esc(s.code)}</code></pre>`);
+    if (s.races) below.push(races(s.races));
+    if (s.targets) below.push(range(s.targets, s.rules || []));
+    if (s.videos) below.push(videos(s.videos));
+    if (s.list) below.push(projects(s.list));
+    if (s.link) below.push(`<div class="sec-cta"><a class="btn" href="${esc(s.link.href)}">${t(s.link.label)} <span aria-hidden="true">↗</span></a></div>`);
+    const it = s.it || s.title.charAt(0).toLowerCase() + s.title.slice(1);
+    return `
+    <section class="sec rev" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
+      <div class="wrap">
+        <header class="rev-head">
+          <p class="rev-no">${esc(D.me.plate)}-${String(i + 2).padStart(2, "0")}</p>
+          <h2 id="${esc(s.id)}-h">${t(s.title)}</h2>
+          <p class="rev-rating">${stars(s.stars)}<span class="sr">${esc(s.stars)} out of 5 stars</span>${s.draft ? `<span class="soon">draft</span>` : ""}</p>
+        </header>
+        <div class="rev-top${side.length ? "" : " solo-text"}">
+          <div class="rev-text">
+            ${s.review.map(p => `<p>${t(p)}</p>`).join("")}
+            <p class="verdict">I give ${t(it)} ${starWords(s.stars)}.</p>
+          </div>
+          ${side.length ? `<div class="rev-side${side.length === 2 && s.covers ? " pair" : ""}">${side.join("")}</div>` : ""}
+        </div>
+        ${below.length ? `<div class="rev-more">${below.join("")}</div>` : ""}
+      </div>
+    </section>`;
+  }
+
+  const SECS = CLASSIFIED && D.reviews ? D.reviews : D.sections;
+  $("#sections").innerHTML = SECS === D.reviews ? D.reviews.map(review).join("") : D.sections.map(s => `
     <section class="sec sec-${esc(s.kind)}" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
       <div class="wrap">
         <header class="sec-head"><h2 id="${esc(s.id)}-h">${t(s.title)}</h2>${s.note ? `<p class="note-line">${t(s.note)}</p>` : ""}</header>
@@ -142,7 +215,7 @@
       </div>
     </section>`).join("");
 
-  $("#navLinks").innerHTML = D.sections.map(s => `<a href="#${esc(s.id)}">${t(s.nav || s.title)}</a>`).join("");
+  $("#navLinks").innerHTML = SECS.map(s => `<a href="#${esc(s.id)}">${t(s.nav || s.title)}</a>`).join("");
 
   $("#foot").innerHTML = `
     <div class="wrap">
@@ -181,8 +254,6 @@
   const root = document.documentElement, gate = $("#gate");
   const L = D.login;
   const outside = [$("#site"), $("#nav"), $("#foot"), $("#table")].filter(Boolean);
-  // classified.html: a fancier terminal that decrypts the case files instead of loading the site
-  const CLASSIFIED = document.body.dataset.mode === "classified";
   const landTheme = CLASSIFIED ? "#1d2023" : "#d9ecff";
   const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
 
@@ -322,12 +393,22 @@
 
   // after logging in: list the files, try to open them, and the terminal gives out
   async function enterClassified(ps1) {
-    const ls = ["front-page"].concat(D.sections.map(x => x.id)).map(n => n + ".pdf").sort();
+    const ls = ["front-page"].concat(SECS.map(x => x.id)).map(n => n + ".pdf").sort();
     const cmd = line();
     await typeInto(cmd, "ls classified/", ps1, 70);
     await sleep(380 * fast);
     cmd.innerHTML = ps1 + "ls classified/";
-    line(ls.map(esc).join("  "));
+    const probe = line("0000000000"), range = document.createRange();
+    range.selectNodeContents(probe);
+    const chW = range.getBoundingClientRect().width / 10;
+    probe.remove();
+    const w = Math.max(...ls.map(n => n.length)) + 2;
+    const cols = Math.max(1, Math.floor((out.clientWidth / (chW || 9) + 2) / w)), rows = Math.ceil(ls.length / cols);
+    for (let r = 0; r < rows; r++) {
+      let row = "";
+      for (let c = 0; c < cols; c++) { const n = ls[c * rows + r]; if (n) row += n.padEnd(w); }
+      line(esc(row.trimEnd()));
+    }
     await sleep(700 * fast);
     const cmd2 = line();
     await typeInto(cmd2, "xdg-open classified/", ps1, 70);

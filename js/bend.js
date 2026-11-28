@@ -26,10 +26,12 @@
 
   if ($("#tableName")) $("#tableName").textContent = D.me.first + ",";
 
-  // the photos: the front page, then every section
+  // the photos: the front page, then every section (in the files version, every review)
+  const SECS = FILES && D.reviews ? D.reviews : D.sections;
   const shots = [{ id: "top", label: "the front page", el: $("#top") }]
-    .concat(D.sections.map(s => ({ id: s.id, label: s.title.toLowerCase(), el: document.getElementById(s.id) })));
-  const blocks = [$("#top"), ...D.sections.map(s => document.getElementById(s.id)), $("#foot")];
+    .concat(SECS.map(s => ({ id: s.id, label: s.title.toLowerCase(), stars: s.stars, el: document.getElementById(s.id) })));
+  const blocks = [$("#top"), ...SECS.map(s => document.getElementById(s.id)), $("#foot")];
+  if (FILES && $(".files-note")) $(".files-note").textContent = `${shots.length} files. Open one, then press Bend reality.`;
 
   // every photo is taken from the real page, so load the real images now (they're shared and cached)
   $$("#reality img[loading]").forEach(img => img.loading = "eager");
@@ -95,9 +97,11 @@
   /* ---------- the table ---------- */
   const list = $("#snaps");
   list.innerHTML = shots.map((s, i) => `
-    <li><button class="snap" type="button" data-i="${i}" style="--tilt:${tilts[i % tilts.length]}deg" aria-label="Photo of ${s.label}">
+    <li><button class="snap" type="button" data-i="${i}" style="--tilt:${tilts[i % tilts.length]}deg"
+      aria-label="${FILES ? `File ${fileNo(i)}, ${s.label}${s.stars ? `, ${s.stars} out of 5 stars` : ""}` : `Photo of ${s.label}`}">
       <span class="snap-no">${fileNo(i)}&nbsp;&nbsp;${s.label}</span>
       <span class="snap-frame"></span><span class="snap-cap">${s.label}</span>
+      ${FILES ? `<span class="snap-stars${s.stars ? "" : " none"}" style="--r:${s.stars || 0}" aria-hidden="true">★★★★★</span>` : ""}
       <span class="snap-stamp" aria-hidden="true">Classified</span>
     </button></li>`).join("");
   let fits = [];

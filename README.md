@@ -45,10 +45,15 @@ Both ideas in one, start to finish:
    it runs `ls classified/` and `xdg-open classified/`, which segfaults.
 2. **The glitch.** The terminal shakes and falls apart, and the files come through: first as raw
    green text, then paper, then full colour.
-3. **The files.** A manila folder for each section, with a typed tab (`864-02  RACE DAY`), a
-   paperclip, one CLASSIFIED stamp and a photo of that part of the site.
+3. **The files.** A manila folder for every hobby, with a typed tab (`864-02  MOUNTAIN BIKING`),
+   a paperclip, one CLASSIFIED stamp, its star rating, and a photo of that page of the site.
 4. **Bend reality.** Open a file, press Bend reality, and the photo zooms in and cuts to the live
    site, the same as `bend.html`. "Back to the files" goes back the same way.
+5. **The reviews.** In this version the site is a set of reviews, like John Green's
+   *The Anthropocene Reviewed*: every hobby gets a short review and a rating out of five, ending
+   with "I give mountain biking four and a half stars." Eighteen of them: mountain biking, F1,
+   shooting, 3D animation, developing, gaming, photography, plane spotting, flying, engineering,
+   working on cars, reading, music, shows, poker, Red Bull, Arch Linux and the pets.
 
 To watch the whole intro again, press **log out** (top right of the files, or in the site's
 footer), or just close the tab and open the link again.
@@ -61,12 +66,21 @@ Everything is in **`js/data.js`**. Straight quotes are fine there.
 
 - `login`: the username and password (the sticky note shows whatever you put here).
 - `hero`: the intro text and the three photos at the top.
-- `sections`: one entry per section, in order. Each has an `id` (used in links), a `nav`
-  label, a `title`, a handwritten `note`, and a `kind` that picks the layout.
+- `sections`: one entry per section, in order (the terminal and bend versions). Each has an
+  `id` (used in links), a `nav` label, a `title`, a handwritten `note`, and a `kind` that
+  picks the layout.
+- `reviews`: the reviews (the classified version). Each has an `id`, `nav`, `title`, `stars`
+  (half stars are fine: `3.5`), and `review` (a list of paragraphs). The last line, "I give ___
+  N stars.", is written for you; set `it` if the name in it should be something other than the
+  title in lower case. Then add any of `photos`, `covers`, `races`, `targets` + `rules`,
+  `videos`, `list` (projects), `link` or `code`, and the layout sorts itself out.
+- **The reviews are drafts.** Claude wrote them from what it knew; each one has
+  `draft: true`, which shows a small "draft" tag. Rewrite it in your words, fix the stars, then
+  delete `draft: true`.
+- `ALBUMS`, `GAMES`, `SHOWS`, `BOOKS` (top of the file): the covers, shared by both lists. A
+  game's `tag` puts a sticker on its cover ("Better than you").
 - Anything with `soon: true` shows a small "filling this in soon" tag. Fill in the real
   details, then delete that line.
-- **Music:** add a `cover` image to a record to replace the plain sleeve.
-- **Shows:** add a `poster` image to replace the blank poster.
 - **Racing:** Strava numbers per race. Add `start`, `place` and `field` for the
   "82nd → 31st" tag, like Browns Creek.
 - **Range:** `holes` are `[x, y]` spots on the target, in rings from the centre.
@@ -99,6 +113,7 @@ js/main.js        # builds the sections, runs the login and the breakdown
 js/bend.js        # the photo table and bending into the site
 assets/fonts/     # Mona Sans, Source Serif 4, Gochi Hand, B612 Mono, Courier Prime (SIL Open Font License)
 assets/img/       # photos (mostly the same ones as the main site)
+assets/img/covers/  # album, book and show covers (from iTunes, Open Library and TVmaze) and game covers
 assets/logo.svg   # the WC logo from the main site
 tools/photo.py    # gets a phone photo ready (and strips its location)
 ```
