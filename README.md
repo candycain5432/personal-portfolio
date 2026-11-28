@@ -26,9 +26,11 @@ A second front door to the same site, kept next to the terminal one to compare:
   page, racing, music, games, shows, the range, electronics, pets, the camera roll).
 - Open one and it shows up like the photo viewer on the main site, with arrows and a caption,
   plus a **Bend reality** button.
-- Press it and the photo grows until it becomes the real page, scrolled to that exact spot,
-  while the table folds away behind it. Scroll and click around as normal.
-- "Back to the photos" (bottom of the screen, or in the footer) returns to the table.
+- Press it and the photo zooms in until it fills the screen, and then it simply *is* the page.
+  The photo is an exact copy of that spot, so there's no visible switch; it's as if the site was
+  always there. Scroll and click around as normal.
+- "Back to the photos" (bottom of the screen, or in the footer) does the reverse: the screen
+  becomes a photo of exactly what you were looking at and zooms back out into the viewer.
 
 The photos are made from the real page as it loads, so they always match `js/data.js`.
 To make this version the main one, rename `bend.html` to `index.html` (and the current

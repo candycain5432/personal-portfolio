@@ -5,6 +5,11 @@
    ========================================================================== */
 
 html.on-table { overflow: hidden; }
+/* no scrollbar on this page, so the page is exactly as wide as the photos of it (scrolling still works) */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+/* right after landing, nothing reacts to a mouse that hasn't moved yet, so nothing shifts at the cut */
+html.landed #reality { pointer-events: none; }
 html.on-table .reality { visibility: hidden; }
 
 /* ---------- the table of photos ---------- */
@@ -15,7 +20,7 @@ html.on-table .reality { visibility: hidden; }
 html:not(.on-table) .table { display: none; }
 .table-in { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter) 90px; }
 .table-head { display: flex; align-items: center; padding: 14px 0; }
-.table .hello { margin-top: clamp(30px, 6vw, 70px); }
+.table-in > .hello { margin-top: clamp(30px, 6vw, 70px); }
 .table-title { margin-top: 8px; font: 800 clamp(3rem, 7vw, 6.2rem)/.92 var(--mona); font-stretch: 110%; letter-spacing: -.04em; }
 .table-title span { display: block; color: var(--orange); }
 .table-sub { margin-top: 18px; max-width: 46ch; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--ink-2); }
@@ -35,16 +40,16 @@ html:not(.on-table) .table { display: none; }
 /* a live, shrunken copy of a part of the site inside a photo */
 .shot { position: relative; display: block; overflow: hidden; background: #fffaf3; }
 .shot-live { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden; }
-.shot-live .nav { position: relative; }
-.shot-live .sec, .shot-live .hero { scroll-margin: 0; }
-.shot-live img { content-visibility: auto; }
+.shot-bg { position: absolute; left: 0; right: 0; }
+.shot-blk { position: absolute !important; left: 0; right: 0; margin: 0; }
+.shot-nav { position: absolute !important; top: 0; left: 0; right: 0; }
 
 /* ---------- the photo viewer, like the main site's, with "bend reality" ---------- */
 .vf { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; align-content: center; gap: 22px; padding: 20px; background: rgb(10 14 20 / .88); }
 .vf[hidden] { display: none; }
-.vf-photo { padding: 12px 12px 0; background: #fff; rotate: -1deg; box-shadow: 0 30px 70px rgb(0 0 0 / .5); }
+.vf-photo { padding: 12px 12px 0; background: #fff; box-shadow: 0 30px 70px rgb(0 0 0 / .5); }
 .vf-frame { display: block; }
-.vf-photo figcaption { padding: 10px 4px 14px; text-align: center; font: 400 1.6rem/1.1 var(--hand); color: var(--ink); }
+.vf-photo > figcaption { padding: 10px 4px 14px; text-align: center; font: 400 1.6rem/1.1 var(--hand); color: var(--ink); }
 .vf-bar { display: flex; align-items: center; gap: 14px; }
 .vf-arrow { width: 48px; height: 48px; border: 2px solid rgb(255 253 248 / .5); border-radius: 50%; background: transparent; color: var(--paper); cursor: pointer; font-size: 1.2rem; }
 @media (hover: hover) { .vf-arrow:hover { border-color: var(--paper); } }
@@ -57,12 +62,8 @@ html:not(.on-table) .table { display: none; }
 @keyframes glow { 50% { box-shadow: 0 0 0 10px rgb(255 90 31 / 0); } }
 @media (hover: hover) { .vf-bend:hover { background: var(--yellow); } }
 .vf-x { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); cursor: pointer; font-weight: 700; }
-@media (prefers-reduced-motion: no-preference) { .vf:not([hidden]) .vf-photo { animation: vf-in .35s var(--pop); } }
+@media (prefers-reduced-motion: no-preference) { .vf:not([hidden]):not(.no-pop) .vf-photo { animation: vf-in .35s var(--pop); } }
 @keyframes vf-in { from { scale: .85; opacity: 0; } }
-
-/* ---------- bending ---------- */
-.flyer { position: fixed; z-index: 90; overflow: hidden; transform-origin: 0 0; box-shadow: 0 0 0 2px #fff, 0 0 60px 10px rgb(255 255 255 / .55); will-change: transform; }
-.flash { position: fixed; inset: 0; z-index: 91; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / .9), rgb(255 255 255 / 0) 60%); opacity: 0; }
 
 /* ---------- back to the photos ---------- */
 .back {
@@ -73,3 +74,6 @@ html:not(.on-table) .table { display: none; }
 .back svg { width: 20px; height: 20px; }
 @media (hover: hover) { .back:hover { background: var(--orange); color: var(--ink); } }
 html.on-table .back { display: none; }
+/* after a bend, the button shows up a moment later so it isn't part of the cut */
+@media (prefers-reduced-motion: no-preference) { .back.late { animation: back-in .4s .9s both; } }
+@keyframes back-in { from { opacity: 0; translate: -50% 10px; } }

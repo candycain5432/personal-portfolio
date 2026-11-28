@@ -1,7 +1,9 @@
 /* ============================================================================
    bend.js: the "bend reality" version (bend.html).
    Every part of the site gets a photo on the table. Open one, press
-   "Bend reality", and the photo grows until it IS the site, scrolled to that spot.
+   "Bend reality", and the photo zooms in until it fills the screen, then the
+   page simply is there: the photo is an exact copy of that spot, so the cut
+   can't be seen. "Back to the photos" does the same thing in reverse.
    Runs after main.js has built the site.
    ========================================================================== */
 
@@ -13,7 +15,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = document.documentElement;
-  const table = $("#table"), vf = $("#vf"), frame = $("#vfFrame"), photo = $("#vfPhoto"), back = $("#back"), nav = $("#nav");
+  const vf = $("#vf"), frame = $("#vfFrame"), photo = $("#vfPhoto"), back = $("#back"), nav = $("#nav");
+  const controls = [$(".vf-bar", vf), $("#vfClose")];
   const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
   const tilts = [-2.5, 1.8, -1.2, 2.2, -1.8, 1.4, -2, 2.6, -1];
 
@@ -22,27 +25,58 @@
   // the photos: the front page, then every section
   const shots = [{ id: "top", label: "the front page", el: $("#top") }]
     .concat(D.sections.map(s => ({ id: s.id, label: s.title.toLowerCase(), el: document.getElementById(s.id) })));
+  const blocks = [$("#top"), ...D.sections.map(s => document.getElementById(s.id)), $("#foot")];
 
-  // where the real page has to be scrolled to so it matches the photo exactly
-  const targetY = s => s.id === "top" ? 0 : Math.max(0, s.el.getBoundingClientRect().top + scrollY - nav.offsetHeight);
+  // every photo is taken from the real page, so load the real images now (they're shared and cached)
+  $$("#reality img[loading]").forEach(img => img.loading = "eager");
 
-  // a live, shrunken copy of the nav and one part of the page, the size of the screen
-  function shoot(box, s, width) {
-    const vw = innerWidth, vh = innerHeight;
+  const docTop = el => el.getBoundingClientRect().top + scrollY;
+  // where the page has to be scrolled to for a section to sit right under the nav
+  const targetY = s => s.id === "top" ? 0 : Math.max(0, Math.round(docTop(s.el) - nav.offsetHeight));
+  // the section you're looking at when scrolled to y
+  const shotAt = y => { let k = 0; shots.forEach((s, i) => { if (targetY(s) <= y + 2) k = i; }); return k; };
+
+  /* An exact, live copy of what the screen shows when the page is scrolled to y:
+     the page background, the parts of the page in view, and the nav on top. */
+  function photograph(box, y, width) {
+    const vw = innerWidth, vh = innerHeight, navH = nav.offsetHeight;
     const live = document.createElement("div");
     live.className = "shot-live";
     live.style.width = vw + "px";
     live.style.height = vh + "px";
-    live.style.background = s.id === "top" ? "linear-gradient(180deg, #d9ecff, #eef6ff)" : "#fffaf3";
-    const n = nav.cloneNode(true), part = s.el.cloneNode(true);
-    for (const c of [n, part]) {
+
+    const bg = document.createElement("div");
+    bg.className = "shot-bg";
+    const body = getComputedStyle(document.body);
+    bg.style.backgroundColor = body.backgroundColor;
+    bg.style.backgroundImage = body.backgroundImage;
+    bg.style.height = document.body.scrollHeight + "px";
+    bg.style.top = -y + "px";
+    live.appendChild(bg);
+
+    // the line the nav uses to decide which section is "current"
+    const mid = y + vh * .5;
+    let current = "";
+    for (const el of blocks) {
+      const top = docTop(el), bottom = top + el.offsetHeight;
+      if (bottom <= y + navH || top >= y + vh) continue;
+      const c = el.cloneNode(true);
+      c.classList.add("shot-blk");
+      c.style.top = top - y + "px";
+      live.appendChild(c);
+      if (el.classList.contains("sec") && top <= mid && bottom > mid) current = el.id;
+    }
+    const n = nav.cloneNode(true);
+    n.classList.add("shot-nav");
+    n.querySelectorAll(".nav-links a").forEach(a => a.toggleAttribute("aria-current", a.hash === "#" + current));
+    live.appendChild(n);
+
+    for (const c of live.children) {
       c.removeAttribute("id");
       $$("[id]", c).forEach(el => el.removeAttribute("id"));
       $$("[aria-labelledby]", c).forEach(el => el.removeAttribute("aria-labelledby"));
       $$("img[loading]", c).forEach(img => img.loading = "eager");
     }
-    n.querySelectorAll("a").forEach(a => a.toggleAttribute("aria-current", a.hash === "#" + s.id));
-    live.append(n, part);
     live.inert = true;
     live.setAttribute("aria-hidden", "true");
     box.classList.add("shot");
@@ -61,24 +95,29 @@
       <span class="snap-frame"></span><span class="snap-cap">${s.label}</span>
     </button></li>`).join("");
   let fits = [];
-  function develop() { fits = $$(".snap-frame", list).map((box, i) => shoot(box, shots[i])); }
+  function develop() { fits = $$(".snap-frame", list).map((box, i) => photograph(box, targetY(shots[i]))); }
   develop();
+  addEventListener("load", develop);   // again once every photo has its final size
   if ("ResizeObserver" in window) new ResizeObserver(() => fits.forEach(f => f())).observe(list);
   let resizeT;
   addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(develop, 250); });
 
   /* ---------- the viewer ---------- */
-  let cur = 0, opener = null;
-  function show(i) {
-    cur = (i + shots.length) % shots.length;
+  let cur = 0, curY = null, opener = null, busy = false;
+  function viewerWidth() {
     const a = innerWidth / innerHeight;
     const maxW = Math.min(innerWidth * .86, 1100), maxH = innerHeight - 220;
-    const w = Math.max(200, Math.min(maxW, maxH * a));
-    shoot(frame, shots[cur], Math.round(w));
+    return Math.round(Math.max(200, Math.min(maxW, maxH * a)));
+  }
+  function show(i, y = null) {
+    cur = (i + shots.length) % shots.length;
+    curY = y;
+    photograph(frame, y ?? targetY(shots[cur]), viewerWidth());
     $("#vfCaption").textContent = shots[cur].label;
   }
   function open(i, from) {
     opener = from || null;
+    vf.classList.remove("no-pop");
     vf.hidden = false;
     show(i);
     theme("#0a0e14");
@@ -87,15 +126,16 @@
   function close() {
     vf.hidden = true;
     theme("#d9ecff");
-    if (opener) opener.focus({ preventScroll: true });
+    const btn = opener || list.querySelector(`.snap[data-i="${cur}"]`);
+    if (btn) btn.focus({ preventScroll: true });
   }
   list.addEventListener("click", e => { const b = e.target.closest(".snap"); if (b) open(+b.dataset.i, b); });
-  $("#vfClose").addEventListener("click", close);
-  $("#vfPrev").addEventListener("click", () => show(cur - 1));
-  $("#vfNext").addEventListener("click", () => show(cur + 1));
-  vf.addEventListener("click", e => { if (e.target === vf) close(); });
+  $("#vfClose").addEventListener("click", () => { if (!busy) close(); });
+  $("#vfPrev").addEventListener("click", () => { if (!busy) show(cur - 1); });
+  $("#vfNext").addEventListener("click", () => { if (!busy) show(cur + 1); });
+  vf.addEventListener("click", e => { if (e.target === vf && !busy) close(); });
   addEventListener("keydown", e => {
-    if (vf.hidden || bending) return;
+    if (vf.hidden || busy) return;
     if (e.key === "Escape") close();
     if (e.key === "ArrowLeft") show(cur - 1);
     if (e.key === "ArrowRight") show(cur + 1);
@@ -103,94 +143,84 @@
   let x0 = null;
   vf.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
   vf.addEventListener("touchend", e => {
-    if (x0 === null) return;
+    if (x0 === null || busy) return;
     const dx = e.changedTouches[0].clientX - x0; x0 = null;
     if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
   });
 
-  /* ---------- bending reality ---------- */
-  let bending = false;
+  /* ---------- zooming the photo to exactly fill the screen ---------- */
+  // where the photo's frame sits, and the transform that makes it cover the screen
+  function fullScreen() {
+    photo.getAnimations().forEach(a => a.finish());       // the viewer's pop-in, if it's still running
+    const rp = photo.getBoundingClientRect(), rf = frame.getBoundingClientRect();
+    photo.style.transformOrigin = `${rf.left - rp.left}px ${rf.top - rp.top}px`;
+    return `translate(${-rf.left}px, ${-rf.top}px) scale(${innerWidth / rf.width})`;
+  }
+  const hideControls = on => controls.forEach(c => c.style.visibility = on ? "hidden" : "");
+
+  /* ---------- bending reality: zoom in, then cut ---------- */
   $("#vfBend").addEventListener("click", bend);
-
   async function bend() {
-    if (bending) return;
-    bending = true;
-    const s = shots[cur];
-    const r = frame.getBoundingClientRect();
-    const S = innerWidth / r.width;
+    if (busy) return;
+    busy = true;
+    const s = shots[cur], y = curY ?? targetY(s);
+    hideControls(true);
 
-    // line the real page up behind everything, so the photo lands exactly on it
-    scrollTo({ top: targetY(s), behavior: "instant" });
+    // the real page waits behind everything, scrolled to the spot in the photo
+    scrollTo({ top: y, behavior: "instant" });
+    const inView = $$("#reality img").filter(img => { const r = img.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+    const ready = Promise.all(inView.map(img => img.decode().catch(() => {})));
 
-    if (REDUCED) return arrive(null);
-
-    // the photo leaves the viewer and becomes a "flyer" we can grow
-    const flyer = document.createElement("div");
-    flyer.className = "flyer";
-    Object.assign(flyer.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    shoot(flyer, s, r.width);
-    document.body.appendChild(flyer);
-    photo.style.visibility = "hidden";
-    $(".vf-bar", vf).style.visibility = "hidden";
-    $("#vfClose").style.visibility = "hidden";
-
-    const tf = (x, y, sc, rot, bend) => `translate(${x}px, ${y}px) scale(${sc}) rotate(${rot}deg) perspective(1200px) rotateX(${bend}deg)`;
-    const grow = flyer.animate([
-      { transform: tf(0, 0, 1, -1, 0), boxShadow: "0 0 0 2px #fff, 0 0 60px 10px rgba(255,255,255,.55)" },
-      { transform: tf(-r.left * .08, -r.top * .08, 1.08, 1.5, -6), offset: .25 },
-      { transform: tf(-r.left * .55, -r.top * .55, 1 + (S - 1) * .5, -2, 9), offset: .6 },
-      { transform: tf(-r.left, -r.top, S, 0, 0), boxShadow: "0 0 0 0 #fff, 0 0 0 0 rgba(255,255,255,0)" },
-    ], { duration: 1300, easing: "cubic-bezier(.65, 0, .25, 1)", fill: "forwards" });
-
-    // the rest of the world folds away around the photo
-    vf.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 300, fill: "forwards" });
-    table.animate([
-      { transform: "none", filter: "none", opacity: 1 },
-      { transform: "perspective(700px) rotateX(18deg) scale(1.25)", filter: "blur(2px)", opacity: .9, offset: .4 },
-      { transform: "perspective(700px) rotateX(55deg) scale(2.2)", filter: "blur(10px)", opacity: 0 },
-    ], { duration: 1200, easing: "cubic-bezier(.6, 0, .4, 1)", fill: "forwards" });
-
-    await grow.finished.catch(() => {});
-    arrive(flyer);
-  }
-
-  function arrive(flyer) {
-    const s = shots[cur];
-    root.classList.remove("on-table");
-    scrollTo({ top: targetY(s), behavior: "instant" });
-    vf.hidden = true;
-    photo.style.visibility = ""; $(".vf-bar", vf).style.visibility = ""; $("#vfClose").style.visibility = "";
-    vf.getAnimations().forEach(a => a.cancel());
-    table.getAnimations().forEach(a => a.cancel());
-    back.hidden = false;
-    theme(s.id === "top" ? "#d9ecff" : "#fffaf3");
-    history.replaceState(null, "", "#" + s.id);
-    if (flyer) {
-      const flash = document.createElement("div");
-      flash.className = "flash";
-      document.body.appendChild(flash);
-      flash.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 500, easing: "ease-out" }).finished.then(() => flash.remove());
-      flyer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).finished.then(() => flyer.remove());
-    }
-    const h = s.el.querySelector("h1, h2");
-    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-    bending = false;
-  }
-
-  /* ---------- back to the table ---------- */
-  function toTable() {
-    root.classList.add("on-table");
-    back.hidden = true;
-    theme("#d9ecff");
-    history.replaceState(null, "", location.pathname);
     if (!REDUCED) {
-      table.animate([
-        { transform: "perspective(700px) rotateX(-30deg) scale(1.8)", filter: "blur(10px)", opacity: 0 },
-        { transform: "none", filter: "none", opacity: 1 },
-      ], { duration: 800, easing: "cubic-bezier(.2, .7, .2, 1)" });
+      const zoom = photo.animate([{ transform: "none" }, { transform: fullScreen() }],
+        { duration: 850, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "forwards" });
+      await zoom.finished.catch(() => {});
     }
+    await ready;
+
+    // the cut: all in one frame, so nothing visibly changes
+    root.classList.remove("on-table");
+    scrollTo({ top: y, behavior: "instant" });
+    vf.hidden = true;
+    photo.getAnimations().forEach(a => a.cancel());
+    photo.style.transformOrigin = "";
+    hideControls(false);
+    theme(y < 400 ? "#d9ecff" : "#fffaf3");
+    history.replaceState(null, "", "#" + s.id);
+    const h = s.el.querySelector("h1, h2");
+    if (h && curY === null) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    back.classList.add("late");
+    back.hidden = false;
+    root.classList.add("landed");
+    busy = false;
+  }
+  // hover effects come back as soon as you actually move or scroll
+  const wake = () => root.classList.remove("landed");
+  ["pointermove", "wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, wake, { passive: true }));
+
+  /* ---------- back to the photos: cut to a photo of the screen, then zoom out ---------- */
+  function toTable() {
+    if (busy) return;
+    busy = true;
+    const y = Math.round(scrollY);
+    // the photo is taken while the page is still showing, so it's an exact copy of the screen
+    vf.classList.add("no-pop");
+    vf.hidden = false;
+    show(shotAt(y), y);
+    hideControls(true);
+    back.hidden = true;
+    back.classList.remove("late");
+    root.classList.add("on-table");
+    theme("#0a0e14");
+    history.replaceState(null, "", location.pathname);
     const btn = list.querySelector(`.snap[data-i="${cur}"]`);
-    if (btn) { btn.scrollIntoView({ block: "center" }); btn.focus({ preventScroll: true }); }
+    if (btn) btn.scrollIntoView({ block: "center" });
+    opener = btn;
+
+    const done = () => { photo.style.transformOrigin = ""; hideControls(false); $("#vfBend").focus({ preventScroll: true }); busy = false; };
+    if (REDUCED) return done();
+    photo.animate([{ transform: fullScreen() }, { transform: "none" }],
+      { duration: 750, easing: "cubic-bezier(.4, 0, .2, 1)" }).finished.then(done, done);
   }
   back.addEventListener("click", toTable);
 
@@ -206,8 +236,7 @@
 
   // a link straight to a section skips the table
   if (!root.classList.contains("on-table")) {
-    const i = shots.findIndex(s => "#" + s.id === location.hash);
-    cur = Math.max(0, i);
+    cur = Math.max(0, shots.findIndex(s => "#" + s.id === location.hash));
     back.hidden = false;
     theme("#fffaf3");
   }
