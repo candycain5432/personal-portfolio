@@ -96,9 +96,9 @@
   const list = $("#snaps");
   list.innerHTML = shots.map((s, i) => `
     <li><button class="snap" type="button" data-i="${i}" style="--tilt:${tilts[i % tilts.length]}deg" aria-label="Photo of ${s.label}">
-      <span class="snap-no">File ${fileNo(i)}</span>
-      <span class="snap-frame"></span><span class="snap-cap">${FILES ? "Subject: " : ""}${s.label}</span>
-      <span class="snap-stamp" aria-hidden="true">${["Top secret", "Classified", "Eyes only"][i % 3]}</span>
+      <span class="snap-no">${fileNo(i)}&nbsp;&nbsp;${s.label}</span>
+      <span class="snap-frame"></span><span class="snap-cap">${s.label}</span>
+      <span class="snap-stamp" aria-hidden="true">Classified</span>
     </button></li>`).join("");
   let fits = [];
   function develop() { fits = $$(".snap-frame", list).map((box, i) => photograph(box, targetY(shots[i]))); }
@@ -119,7 +119,7 @@
     cur = (i + shots.length) % shots.length;
     curY = y;
     photograph(frame, y ?? targetY(shots[cur]), viewerWidth());
-    $("#vfCaption").textContent = FILES ? `Exhibit ${fileNo(cur)} · ${shots[cur].label}` : shots[cur].label;
+    $("#vfCaption").textContent = FILES ? `${fileNo(cur)}  ${shots[cur].label}` : shots[cur].label;
   }
   function open(i, from) {
     opener = from || null;

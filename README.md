@@ -40,15 +40,14 @@ To make this version the main one, rename `bend.html` to `index.html` (and the c
 
 Both ideas in one, start to finish:
 
-1. **The login, spruced up.** A CRT-style terminal (glow, scanlines, a big ASCII banner, boot
-   logs with timestamps). Same sticky note. After logging in it prints a system readout, then
-   runs `sudo decrypt --clearance=top-secret ~/classified/`, decrypts a file for each section,
-   and flashes ACCESS GRANTED.
-2. **The glitch.** "Reality integrity 0%", the terminal shakes and falls apart, and the case
-   files come through: first as raw green text, then paper, then full colour.
-3. **The case files.** A cover memo and a manila folder per section, each with a typed label,
-   a stamp and a paper-clipped photo of that part of the site.
-4. **Bend reality.** Open a file, press the red stamp, and the photo zooms in and cuts to the live
+1. **The login.** A plain Arch Linux console: the real boot log, `life login:`, a blinking
+   block cursor, and nothing shown while you type the password. Same sticky note. Once you're in,
+   it runs `ls classified/` and `xdg-open classified/`, which segfaults.
+2. **The glitch.** The terminal shakes and falls apart, and the files come through: first as raw
+   green text, then paper, then full colour.
+3. **The files.** A manila folder for each section, with a typed tab (`864-02  RACE DAY`), a
+   paperclip, one CLASSIFIED stamp and a photo of that part of the site.
+4. **Bend reality.** Open a file, press Bend reality, and the photo zooms in and cuts to the live
    site, the same as `bend.html`. "Back to the files" goes back the same way.
 
 Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub Pages.
@@ -91,7 +90,7 @@ bend.html         # the bend-reality version (same content)
 classified.html   # the combined version: terminal → case files → bend reality
 css/styles.css    # the terminal, the glitch stages, and the site (main site colours and fonts)
 css/bend.css      # the photo table, the viewer, and the bend
-css/classified.css  # the fancier terminal and the case files
+css/classified.css  # the plain console and the files
 js/data.js        # ← all the content
 js/main.js        # builds the sections, runs the login and the breakdown
 js/bend.js        # the photo table and bending into the site

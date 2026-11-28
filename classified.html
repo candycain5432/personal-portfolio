@@ -38,7 +38,7 @@
       <div class="term-out" id="termOut" aria-live="polite"></div>
       <form class="term-form" id="termForm" autocomplete="off" hidden>
         <label class="term-line" for="termInput"><span id="termPrompt">life login:</span>
-          <input class="term-input" id="termInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <input class="term-input" id="termInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="cursor" aria-hidden="true"></span>
         </label>
       </form>
     </div>
@@ -57,19 +57,11 @@
     <div class="table-in">
       <header class="table-head">
         <a class="brand" href="https://williamcain.net" aria-label="williamcain.net, the main site"><img src="assets/logo.svg" width="40" height="40" alt=""><span>off the clock</span></a>
-        <p class="clearance"><i aria-hidden="true"></i> clearance granted</p>
       </header>
-      <div class="memo">
-        <p class="memo-stamp" aria-hidden="true">Top secret</p>
-        <p class="memo-dept">Department of Off The Clock · Records Division</p>
-        <h1 class="memo-title" tabindex="-1">Case files: <span>Cain, William</span></h1>
-        <dl class="memo-meta">
-          <div><dt>Codename</dt><dd>Off the clock</dd></div>
-          <div><dt>Status</dt><dd>Active <span class="redact">██████</span></dd></div>
-          <div><dt>Known for</dt><dd>Racing, Red Bull, <span class="redact">████████</span>, Arch btw</dd></div>
-          <div><dt>Files</dt><dd>9 recovered</dd></div>
-        </dl>
-        <p class="memo-note">Each file holds one photo. Open it, then <b>bend reality</b> to step inside.</p>
+      <div class="files-head">
+        <p class="files-path">~/classified</p>
+        <h1 class="files-title" tabindex="-1">W. Cain</h1>
+        <p class="files-note">9 files. Open one, then press Bend reality.</p>
       </div>
       <ul class="snaps" id="snaps" aria-label="Case files"></ul>
     </div>
