@@ -232,7 +232,7 @@ window.LIFE = {
   ],
 
   /* ==========================================================================
-     THE REVIEWS (classified.html): every hobby gets a file, reviewed on a
+     THE REVIEWS (index.html, the classified version): every hobby gets a file, reviewed on a
      five-star scale, the way John Green reviews things in The Anthropocene
      Reviewed. Each review ends with "I give ___ N stars." automatically.
 

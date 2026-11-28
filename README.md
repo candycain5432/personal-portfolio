@@ -6,57 +6,40 @@ look: the same colours, fonts, tape and polaroids.
 
 ## How it works
 
-1. **The login.** The page opens as an Arch Linux terminal with a login prompt. A sticky note
-   on the side has the username and password (tap the note and it types them in for you).
-   Esc or "skip intro" goes straight to the site.
-2. **Reality breaks.** After you log in, a loading bar runs, the terminal throws a
-   "segmentation fault", shakes, and falls apart in strips. The site underneath shows up as raw
-   terminal text, then glitches into paper, then real type, then full-colour photos.
-3. **The site.** Normal sections like the main site, mostly photos: Racing, Music, Games,
-   Shows, Range, Electronics, Pets, and a Camera roll.
-
-Once you've logged in, the intro is skipped for the rest of that visit. The footer has a
-"log out" button to watch it again. With reduced motion turned on, the breakdown is skipped.
-
-### The other version: bend reality (`bend.html`)
-
-A second front door to the same site, kept next to the terminal one to compare:
-
-- You land on a table of polaroids. Each one is a live photo of a part of the site (the front
-  page, racing, music, games, shows, the range, electronics, pets, the camera roll).
-- Open one and it shows up like the photo viewer on the main site, with arrows and a caption,
-  plus a **Bend reality** button.
-- Press it and the photo zooms in until it fills the screen, and then it simply *is* the page.
-  The photo is an exact copy of that spot, so there's no visible switch; it's as if the site was
-  always there. Scroll and click around as normal.
-- "Back to the photos" (bottom of the screen, or in the footer) does the reverse: the screen
-  becomes a photo of exactly what you were looking at and zooms back out into the viewer.
-
-The photos are made from the real page as it loads, so they always match `js/data.js`.
-To make this version the main one, rename `bend.html` to `index.html` (and the current
-`index.html` to something else).
-
-### The combined version: classified (`classified.html`)
-
-Both ideas in one, start to finish:
+The front page (`index.html`) runs start to finish like this:
 
 1. **The login.** A plain Arch Linux console: the real boot log, `life login:`, a blinking
-   block cursor, and nothing shown while you type the password. Same sticky note. Once you're in,
-   it runs `ls classified/` and `xdg-open classified/`, which segfaults.
-2. **The glitch.** The terminal shakes and falls apart, and the files come through: first as raw
-   green text, then paper, then full colour.
+   block cursor, and nothing shown while you type the password. A sticky note on the side has
+   the username and password (tap the note and it types them in for you). Once you're in, it
+   runs `ls classified/` and `xdg-open classified/`, which segfaults. Esc or "skip intro" goes
+   straight to the files.
+2. **The glitch.** The terminal shakes and falls apart in strips, and the files come through:
+   first as raw green text, then paper, then full colour.
 3. **The files.** A manila folder for every hobby, with a typed tab (`864-02  MOUNTAIN BIKING`),
    a paperclip, one CLASSIFIED stamp, its star rating, and a photo of that page of the site.
-4. **Bend reality.** Open a file, press Bend reality, and the photo zooms in and cuts to the live
-   site, the same as `bend.html`. "Back to the files" goes back the same way.
-5. **The reviews.** In this version the site is a set of reviews, like John Green's
-   *The Anthropocene Reviewed*: every hobby gets a short review and a rating out of five, ending
-   with "I give mountain biking four and a half stars." Eighteen of them: mountain biking, F1,
-   shooting, 3D animation, developing, gaming, photography, plane spotting, flying, engineering,
-   working on cars, reading, music, shows, poker, Red Bull, Arch Linux and the pets.
+4. **Bend reality.** Open a file and press Bend reality: the photo zooms in until it fills the
+   screen, and then it simply *is* the page. The photo is an exact copy of that spot, so there's
+   no visible switch. "Back to the files" does the reverse.
+5. **The reviews.** The site is a set of reviews, like John Green's *The Anthropocene
+   Reviewed*: every hobby gets a short review and a rating out of five, ending with "I give
+   mountain biking four and a half stars." Eighteen of them: mountain biking, F1, shooting, 3D
+   animation, developing, gaming, photography, plane spotting, flying, engineering, working on
+   cars, reading, music, shows, poker, Red Bull, Arch Linux and the pets.
 
-To watch the whole intro again, press **log out** (top right of the files, or in the site's
-footer), or just close the tab and open the link again.
+Once you've logged in, the intro is skipped for the rest of that visit. To watch it again,
+press **log out** (top right of the files, or in the site's footer). With reduced motion
+turned on, the breakdown is skipped.
+
+### Two older versions, kept for comparison
+
+Nothing links to these and search engines are asked not to list them, but they still work:
+
+- **`terminal.html`**: the first version. The terminal runs a loading bar, throws a
+  "segmentation fault", and reality breaks into a photo-first site with normal sections
+  (Racing, Music, Games, Shows, Range, Electronics, Pets, Camera roll).
+- **`bend.html`**: no login. A table of polaroids of the site; open one and press Bend reality.
+
+To swap which version is the front page, rename the files so the one you want is `index.html`.
 
 Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub Pages.
 
@@ -114,9 +97,9 @@ python3 tools/photo.py ~/Downloads/range.gif range-day
 ## Files
 
 ```
-index.html        # the terminal version: the login, the nav, and empty sections
-bend.html         # the bend-reality version (same content)
-classified.html   # the combined version: terminal → case files → bend reality
+index.html        # the front page: terminal → case files → bend reality → the reviews
+terminal.html     # the first version: terminal → reality breaks → the photo site
+bend.html         # the bend-reality version, no login
 css/styles.css    # the terminal, the glitch stages, and the site (main site colours and fonts)
 css/bend.css      # the photo table, the viewer, and the bend
 css/classified.css  # the plain console and the files
@@ -140,10 +123,13 @@ Then open http://localhost:8000.
 
 ## Putting it live at life.williamcain.net
 
-1. Merge into `main`.
-2. In this repo: **Settings → Pages → Source: `main` / root**.
-3. Wherever williamcain.net's DNS is managed, add a **CNAME** record: name `life`,
-   value `candycain5432.github.io`.
-4. Back in **Settings → Pages**, tick **Enforce HTTPS** once the certificate is ready.
+1. Merge this branch into `main`.
+2. In this repo on GitHub: **Settings → Pages**. Under *Build and deployment*, set Source to
+   **Deploy from a branch**, Branch **`main`**, folder **`/ (root)`**, and Save. Under *Custom
+   domain*, make sure it says `life.williamcain.net`.
+3. Wherever williamcain.net's DNS is managed (the same place williamcain.net was pointed at
+   GitHub), add a **CNAME** record: name/host `life`, value `candycain5432.github.io`.
+4. Wait for the DNS check in **Settings → Pages** to go green (minutes to an hour), then tick
+   **Enforce HTTPS**.
 
 The `CNAME` file in this repo already says `life.williamcain.net`.

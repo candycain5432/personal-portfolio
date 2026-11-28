@@ -1,5 +1,5 @@
 /* ============================================================================
-   bend.js: the "bend reality" version (bend.html).
+   bend.js: bending reality, for bend.html and the classified version (index.html).
    Every part of the site gets a photo on the table. Open one, press
    "Bend reality", and the photo zooms in until it fills the screen, then the
    page simply is there: the photo is an exact copy of that spot, so the cut
@@ -19,7 +19,7 @@
   const controls = [$(".vf-bar", vf), $("#vfClose")];
   const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
   const tilts = [-2.5, 1.8, -1.2, 2.2, -1.8, 1.4, -2, 2.6, -1];
-  // classified.html dresses the photos up as case files
+  // the classified version (index.html) dresses the photos up as case files
   const FILES = document.body.dataset.mode === "classified";
   const tableTheme = FILES ? "#1d2023" : "#d9ecff";
   const fileNo = i => `${D.me.plate}-${String(i + 1).padStart(2, "0")}`;
