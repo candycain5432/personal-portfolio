@@ -10,6 +10,12 @@ It writes two files to assets/img/:
   trail-day-full.webp  the big one that opens when someone clicks the photo
 and prints a line you can copy into js/data.js (use src/full; the rest is optional).
 
+A GIF or a short video (.gif .mov .mp4) becomes a clip instead (needs ffmpeg):
+  range-day.mp4    the moving version: no sound, no location, about 2 MB at most
+  range-day.webp   its first frame, shown until it plays, or for "reduce motion"
+Clips keep their own shape: "story" (a tall phone video), "cine" (16:9), "tall" or
+"wide". In js/data.js a clip is a photo with  clip: "assets/img/range-day.mp4"  added.
+
 It also:
   - reads iPhone HEIC files (most browsers can't show those)
   - converts iPhone colours (Display P3) to normal web colours (sRGB)
@@ -28,6 +34,8 @@ Options:
 import argparse
 import io
 import os
+import shutil
+import subprocess
 
 from PIL import Image, ImageCms, ImageOps
 
@@ -89,6 +97,40 @@ def save_webp(im, path, quality, max_kb):
         f.write(buf.getvalue())
 
 
+CLIP_MAX_KB = 2048
+CLIP_TYPES = (".gif", ".mov", ".mp4", ".m4v", ".webm")
+
+
+def clip(src, name, out, caption):
+    """A GIF or a short phone video: an MP4 for the page, plus a still of its first frame."""
+    ff = shutil.which("ffmpeg")
+    if not ff:
+        raise SystemExit("clips need ffmpeg: https://ffmpeg.org (Mac: brew install ffmpeg)")
+    path, still = f"{out}/{name}.mp4", f"{out}/{name}.webp"
+    # GIFs are full of dither noise, which costs a lot of bytes: smooth it out first
+    denoise = "hqdn3d=5:4:8:8" if src.lower().endswith(".gif") else "hqdn3d=1.5:1.5:3:3"
+    for crf in (26, 28, 30, 32, 34):
+        # -an drops the sound, -map_metadata -1 drops everything else (including a phone's location)
+        subprocess.run([ff, "-loglevel", "error", "-y", "-i", src,
+                        "-vf", f"{denoise},scale='min(800,iw)':-2,format=yuv420p",
+                        "-c:v", "libx264", "-crf", str(crf), "-preset", "slow", "-g", "60",
+                        "-movflags", "+faststart", "-an", "-map_metadata", "-1", "-map_chapters", "-1", path], check=True)
+        if os.path.getsize(path) <= CLIP_MAX_KB * 1024:
+            break
+    # the still is the clip's own first frame, so the two match exactly
+    png = subprocess.run([ff, "-loglevel", "error", "-i", path, "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+                         check=True, capture_output=True).stdout
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    save_webp(im, still, 82, max_kb=150)
+    shape = "story" if im.height > im.width * 1.5 else "cine" if im.width > im.height * 1.5 else "tall" if im.height > im.width else "wide"
+
+    kb = lambda p: os.path.getsize(p) // 1024
+    print(f"wrote {path} ({im.width}x{im.height}, crf {crf}, {kb(path)} KB) and {still} ({kb(still)} KB)")
+    caption = caption.replace('"', '\\"')
+    print(f'\n      {{ src: "{still}", clip: "{path}",\n'
+          f'        caption: "{caption}", shape: "{shape}", alt: "" }},')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("photo")
@@ -105,6 +147,10 @@ def main():
         raise SystemExit("HEIC photos need: pip install pillow-heif")
     if not 0.1 <= a.zoom <= 1:
         raise SystemExit("--zoom should be between 0.1 and 1")
+
+    if a.photo.lower().endswith(CLIP_TYPES):
+        os.makedirs(a.out, exist_ok=True)
+        return clip(a.photo, a.name, a.out, a.caption)
 
     im = Image.open(a.photo)
     icc = im.info.get("icc_profile")
