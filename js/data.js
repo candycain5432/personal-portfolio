@@ -9,7 +9,7 @@
    ========================================================================== */
 
 // Albums, games, shows and books. Cover art from the iTunes catalog, TVmaze and Open Library;
-// game covers cropped from William's own screenshots.
+// game covers from Steam, the Xbox store and the Epic Games Store.
 const ALBUMS = [
   { album: "All Eyez on Me", artist: "2Pac", year: "1996", cover: "assets/img/covers/album-all-eyez-on-me.webp" },
   { album: "Late Registration", artist: "Kanye West", year: "2005", cover: "assets/img/covers/album-late-registration.webp" },

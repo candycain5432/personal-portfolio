@@ -113,7 +113,7 @@ js/main.js        # builds the sections, runs the login and the breakdown
 js/bend.js        # the photo table and bending into the site
 assets/fonts/     # Mona Sans, Source Serif 4, Gochi Hand, B612 Mono, Courier Prime (SIL Open Font License)
 assets/img/       # photos (mostly the same ones as the main site)
-assets/img/covers/  # album, book and show covers (from iTunes, Open Library and TVmaze) and game covers
+assets/img/covers/  # covers: albums (iTunes), books (Open Library), shows (TVmaze), games (Steam, Xbox, Epic)
 assets/logo.svg   # the WC logo from the main site
 tools/photo.py    # gets a phone photo ready (and strips its location)
 ```

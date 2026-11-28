@@ -149,8 +149,10 @@
     <ul class="covers covers-${esc(kind)}${items.length === 1 ? " one" : ""}" style="--n:${items.length}">
       ${items.map((c, i) => `
         <li class="cv" style="--tilt:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">
-          <div class="cv-art"><img src="${esc(c.src || c.cover)}" alt="${esc(c.title)} cover" loading="lazy"></div>
-          ${c.tag ? `<span class="cv-tag">${t(c.tag)}</span>` : ""}
+          <div class="cv-pic">
+            <div class="cv-art"><img src="${esc(c.src || c.cover)}" alt="${esc(c.title)} cover" loading="lazy"></div>
+            ${c.tag ? `<span class="cv-tag">${t(c.tag)}</span>` : ""}
+          </div>
           <b>${t(c.title)}</b><span class="cv-sub">${t(c.sub)}</span>
         </li>`).join("")}
     </ul>`;
