@@ -186,11 +186,12 @@
   const landTheme = CLASSIFIED ? "#1d2023" : "#d9ecff";
   const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
 
-  $("#logout").addEventListener("click", () => {
+  // "log out": forget the login and start over from the terminal
+  $$("#logout, [data-logout]").forEach(b => b.addEventListener("click", () => {
     try { sessionStorage.removeItem("life-in"); } catch (e) {}
     history.replaceState(null, "", location.pathname);
     location.reload();
-  });
+  }));
 
   if (!root.classList.contains("locked")) { theme(landTheme); return; }   // already logged in this visit
 

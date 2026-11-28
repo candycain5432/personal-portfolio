@@ -50,6 +50,9 @@ Both ideas in one, start to finish:
 4. **Bend reality.** Open a file, press Bend reality, and the photo zooms in and cuts to the live
    site, the same as `bend.html`. "Back to the files" goes back the same way.
 
+To watch the whole intro again, press **log out** (top right of the files, or in the site's
+footer), or just close the tab and open the link again.
+
 Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub Pages.
 
 ## Editing

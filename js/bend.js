@@ -237,7 +237,8 @@
     b.type = "button";
     b.textContent = FILES ? "back to the files" : "back to the photos";
     b.addEventListener("click", toTable);
-    out.replaceWith(b);
+    // the files version keeps "log out" next to it, so the whole intro can be replayed
+    if (FILES) { out.textContent = "log out"; out.before(b, " · "); } else out.replaceWith(b);
   }
 
   // a link straight to a section skips the table

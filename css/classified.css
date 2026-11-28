@@ -38,6 +38,8 @@
    ========================================================================= */
 .classified .table { background: #2b2c2e; color: #ece8df; }
 .classified .table-head .brand span { color: #ece8df; }
+.classified .logout { margin-left: auto; padding: 8px 14px; border: 1.5px solid #6b6a66; border-radius: 4px; background: transparent; color: #d8d4ca; cursor: pointer; font: 700 .8125rem/1 var(--type); letter-spacing: .06em; text-transform: uppercase; }
+@media (hover: hover) { .classified .logout:hover { border-color: #ece8df; color: #fff; } }
 .files-head { margin-top: clamp(30px, 5vw, 60px); font-family: var(--type); }
 .files-path { font-size: .9375rem; color: #9b9a96; }
 .files-title { margin-top: 6px; font: 700 clamp(2.4rem, 6vw, 4.4rem)/1 var(--type); color: #f3efe6; }
