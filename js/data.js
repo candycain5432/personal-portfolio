@@ -57,7 +57,7 @@ const RANGE = [
     alt: "A hand holding brass rifle cartridges over an open box of ammunition" },
   { src: "assets/img/range-pistol.webp", full: "assets/img/range-pistol-full.webp", caption: "with the red dot", shape: "tall",
     alt: "A hand holding a black pistol with a red dot sight, over a wood floor" },
-  { src: "assets/img/range-pistol-2.webp", full: "assets/img/range-pistol-2-full.webp", shape: "tall",
+  { src: "assets/img/range-pistol-2.webp", full: "assets/img/range-pistol-2-full.webp", caption: "Vortex Defender-ST", shape: "tall",
     alt: "The same pistol with the red dot sight, from the other side" },
 ];
 

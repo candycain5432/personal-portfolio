@@ -181,6 +181,8 @@ html.glitch #site, html.glitch .nav, html.glitch .table { animation: rgb .16s st
 @media (hover: hover) { .live-btn:hover { background: var(--ink); } }
 .pol figcaption { padding: 8px 4px 12px; text-align: center; font: 400 1.3rem/1.1 var(--hand); }
 .pol a { display: block; }
+.pol.blank { padding-bottom: 38px; }
+.pet .pol.blank { padding-bottom: 0; }
 @media (hover: hover) { .pol:hover { rotate: 0deg; scale: 1.025; z-index: 3; } }
 .tall { --ar: 3 / 4; } .wide { --ar: 4 / 3; } .square { --ar: 1; } .story { --ar: 9 / 16; } .cine { --ar: 16 / 9; }
 [data-zoom] { cursor: zoom-in; }

@@ -26,7 +26,7 @@
       <video src="${esc(p.clip)}" poster="${esc(p.src)}" data-clip="${esc(p.clip)}" muted loop playsinline preload="auto"${REDUCED ? "" : " autoplay"} aria-label="${esc(p.alt || "")}"></video>
       <button class="live-btn" type="button" aria-label="${REDUCED ? "Play" : "Pause"} the clip"></button>`;
   const pol = (p, extra = "") => `
-    <figure class="pol ${esc(p.shape || "")}${p.clip ? ` live${REDUCED ? " held" : ""}` : ""} ${extra}">
+    <figure class="pol ${esc(p.shape || "")}${p.caption ? "" : " blank"}${p.clip ? ` live${REDUCED ? " held" : ""}` : ""} ${extra}">
       ${p.full ? `<a href="${esc(p.full)}" data-zoom="${esc(p.full)}" aria-label="${esc(p.alt)} (opens larger)">` : ""}
       ${p.clip ? clip(p) : `<img src="${esc(p.src)}" alt="${esc(p.alt || "")}" loading="lazy">`}
       ${p.full ? "</a>" : ""}
