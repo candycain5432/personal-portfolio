@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="locked">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,8 +11,8 @@
   <meta property="og:image" content="https://life.williamcain.net/assets/og.jpg">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 
-  <!-- skip the login screen for people who already logged in this visit -->
-  <script>try { if (sessionStorage.getItem("life-in") === "1") document.documentElement.className = ""; } catch (e) {}</script>
+  <!-- show the login screen, unless you already logged in this visit (without JavaScript, the site just shows) -->
+  <script>(function (d) { var seen = false; try { seen = sessionStorage.getItem("life-in") === "1"; } catch (e) {} if (!seen) d.classList.add("locked"); })(document.documentElement);</script>
 
   <link rel="preload" href="assets/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -62,6 +62,5 @@
     <img id="viewerImg" alt="">
   </dialog>
 
-  <noscript><style>.gate { display: none !important; } html.locked { overflow: auto; }</style></noscript>
 </body>
 </html>
