@@ -1,0 +1,193 @@
+/* ============================================================================
+   classified.css: the combined version (classified.html).
+   1. the terminal, made to look like a plain Arch Linux console
+   2. the files: manila folders with typed tabs, a paperclip and one stamp
+   3. an open file, with the Bend reality button
+   Builds on styles.css and bend.css.
+   ========================================================================== */
+
+@font-face { font-family: "Courier Prime"; src: url("../assets/fonts/courier-prime-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url("../assets/fonts/courier-prime-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+.classified {
+  --type: "Courier Prime", "Courier New", monospace;
+  --console: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --manila: #dcc08a; --manila-dark: #c9ab6e; --stamp: #b3261e;
+}
+
+/* =========================================================================
+   1. A PLAIN CONSOLE: black screen, grey text, the system's own monospace font
+   ========================================================================= */
+.classified .gate { background: #000; }
+.classified .term { color: #c7c7c7; font: 400 15px/1.35 var(--console); }
+.classified .term::after { display: none; }
+.classified .ok { color: #4ec94e; }
+.classified .bold { color: #fff; font-weight: 700; }
+.classified .cyan { color: #3fc5d1; font-weight: 700; }
+.classified .term-line { display: block; }
+
+.classified .term-input { display: inline; flex: none; width: 0; min-width: 0; padding: 0; color: #c7c7c7; caret-color: transparent; vertical-align: baseline; }
+.classified .cursor { display: inline-block; width: 1ch; height: 1.15em; margin-bottom: -.2em; background: #c7c7c7; }
+@media (prefers-reduced-motion: no-preference) { .classified .cursor { animation: cursor 1s steps(1) infinite; } }
+@keyframes cursor { 50% { opacity: 0; } }
+@media (min-width: 1200px) { .classified .term { font-size: 16px; } }
+@media (max-width: 760px) { .classified .term { font-size: 13px; } }
+
+/* =========================================================================
+   2. THE FILES
+   ========================================================================= */
+.classified .table { background: #2b2c2e; color: #ece8df; }
+.classified .table-head .brand span { color: #ece8df; }
+.classified .logout { margin-left: auto; padding: 8px 14px; border: 1.5px solid #6b6a66; border-radius: 4px; background: transparent; color: #d8d4ca; cursor: pointer; font: 700 .8125rem/1 var(--type); letter-spacing: .06em; text-transform: uppercase; }
+@media (hover: hover) { .classified .logout:hover { border-color: #ece8df; color: #fff; } }
+.files-head { margin-top: clamp(30px, 5vw, 60px); font-family: var(--type); }
+.files-path { font-size: .9375rem; color: #9b9a96; }
+.files-title:focus-visible { outline: 0; }
+.files-title { margin-top: 6px; font: 700 clamp(2.4rem, 6vw, 4.4rem)/1 var(--type); color: #f3efe6; }
+.files-note { margin-top: 12px; font-size: 1rem; color: #b8b4ab; }
+
+/* a manila folder: a tab with a typed label, a paper-clipped photo, one stamp */
+.classified .snaps { gap: clamp(46px, 5vw, 64px) clamp(22px, 3vw, 40px); margin-top: clamp(50px, 6vw, 72px); }
+.classified .snap {
+  padding: 22px 16px 16px; border-radius: 2px 6px 4px 4px; cursor: pointer; text-align: left;
+  background: var(--manila); color: #3d3121; rotate: calc(var(--tilt, -2deg) * .35);
+  box-shadow: inset 0 -2px 0 var(--manila-dark), 0 14px 28px rgb(0 0 0 / .4);
+}
+.classified .snap::before {
+  left: 0; top: -20px; width: 52%; height: 22px; margin: 0; rotate: 0deg;
+  background: var(--manila); border-radius: 5px 8px 0 0;
+}
+.classified .snap-no {
+  position: absolute; left: 12px; top: -15px; z-index: 3; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 .75rem/1 var(--type); letter-spacing: .04em; text-transform: uppercase; color: #4b3c25;
+}
+.classified .snap-frame { border: 5px solid #fff; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .2); }
+.classified .snap::after {
+  content: ""; position: absolute; left: 26px; top: 6px; z-index: 4; width: 13px; height: 40px;
+  border: 2.5px solid #9ea6ad; border-radius: 7px; border-bottom-color: #858d94; rotate: -6deg;
+}
+.classified .snap-cap { display: none; }
+.classified .snap-stamp {
+  position: absolute; right: 12px; bottom: 26px; z-index: 3; padding: 3px 8px; border: 2.5px solid var(--stamp); border-radius: 3px;
+  color: var(--stamp); rotate: -6deg; opacity: .75; mix-blend-mode: multiply; pointer-events: none;
+  font: 700 .75rem/1 var(--type); letter-spacing: .12em; text-transform: uppercase;
+}
+@media (hover: hover) { .classified .snap:hover { rotate: 0deg; scale: 1.02; box-shadow: inset 0 -2px 0 var(--manila-dark), 0 22px 40px rgb(0 0 0 / .5); } }
+@media (max-width: 860px) {
+  .classified .snap { padding: 18px 9px 10px; }
+  .classified .snap-no { font-size: .625rem; left: 8px; }
+  .classified .snap-stamp { font-size: .5625rem; padding: 2px 5px; border-width: 2px; bottom: 16px; right: 6px; }
+  .classified .snap::after { left: 16px; width: 10px; height: 30px; }
+}
+
+/* =========================================================================
+   3. AN OPEN FILE
+   ========================================================================= */
+.classified .vf { background: rgb(0 0 0 / .85); }
+.classified .vf-photo { padding: 12px 12px 0; background: #f3efe6; }
+.classified .vf-photo > figcaption { padding: 10px 4px 14px; font: 700 1rem/1.2 var(--type); letter-spacing: .06em; text-transform: uppercase; color: #2a2520; white-space: pre; }
+.classified .vf-bend {
+  padding: 13px 22px; border: 2px solid var(--stamp); border-radius: 4px; background: var(--stamp); color: #fff;
+  font: 700 1rem/1 var(--type); letter-spacing: .08em; text-transform: uppercase; animation: none; box-shadow: none;
+}
+@media (hover: hover) { .classified .vf-bend:hover { background: #8f1c16; } }
+.classified .back { font-family: var(--type); text-transform: uppercase; letter-spacing: .06em; font-size: .8125rem; }
+
+/* =========================================================================
+   4. THE REVIEWS: the site behind the files. Every hobby gets a review and
+   a rating out of five, like The Anthropocene Reviewed.
+   ========================================================================= */
+.rev { padding: clamp(64px, 8vw, 110px) 0; }
+.rev + .rev { border-top: 1.5px solid var(--line); }
+.rev-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin-bottom: clamp(26px, 3.6vw, 44px); }
+.rev-no { flex-basis: 100%; font: 700 .75rem/1 var(--mono); letter-spacing: .14em; color: var(--ink-3); }
+.rev-head h2 { font: 800 clamp(2.6rem, 6.6vw, 5.6rem)/.92 var(--mona); letter-spacing: -.04em; }
+.rev-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+/* five stars, filled from the left: --r is the rating, so 4.5 fills four and a half */
+.rev .stars, .snap-stars {
+  display: inline-block; line-height: 1; white-space: nowrap;
+  background: linear-gradient(90deg, var(--star, var(--orange)) calc(var(--r, 0) * 20%), var(--star-off, rgb(21 32 43 / .16)) 0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rev .stars { font-size: clamp(1.6rem, 2.8vw, 2.3rem); letter-spacing: .02em; }
+
+.rev-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 76px); align-items: start; }
+.rev-top.solo-text { grid-template-columns: minmax(0, 1fr); }
+.rev-text { display: grid; gap: 1em; max-width: 60ch; font-size: clamp(1.06rem, 1.35vw, 1.2rem); line-height: 1.65; color: var(--ink-2); }
+.verdict { margin-top: .3em; font: italic 500 clamp(1.4rem, 2.4vw, 1.9rem)/1.25 var(--serif); color: var(--ink); }
+.rev-side { display: grid; gap: 30px; padding-top: 8px; }
+.rev-side .solo { width: 100%; max-width: 520px; justify-self: center; }
+.solo .pol { --tilt: 2deg; }
+.rev-side .covers.one { width: min(220px, 52%); justify-self: center; }
+/* a photo and the game's cover, side by side */
+.rev-side.pair { grid-template-columns: minmax(0, 5fr) minmax(0, 2fr); align-items: end; gap: clamp(16px, 2.4vw, 28px); }
+.rev-side.pair .covers.one { width: 100%; }
+.rev-more { display: grid; gap: clamp(44px, 6vw, 72px); margin-top: clamp(44px, 6vw, 76px); }
+.rev-more .race-sum, .rev-more .plates + .sec-cta, .rev-more .sec-cta { margin-top: 0; }
+.rev-more > .duo { max-width: 940px; }
+.rev-more .trio { margin-bottom: 0; }
+@media (max-width: 860px) {
+  .rev-top { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* four photos in a row, like a contact sheet */
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); align-items: start; }
+.strip .pol:nth-child(4n + 1) { --tilt: -2deg; } .strip .pol:nth-child(4n + 2) { --tilt: 1.5deg; margin-top: 24px; }
+.strip .pol:nth-child(4n + 3) { --tilt: -1deg; } .strip .pol:nth-child(4n) { --tilt: 2.5deg; margin-top: 14px; }
+@media (max-width: 760px) { .strip { grid-template-columns: 1fr 1fr; gap: 24px 16px; } }
+
+/* album, book, show and game covers */
+.covers { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: clamp(22px, 2.6vw, 34px) clamp(14px, 2vw, 28px); }
+.covers-album { --cols: 5; }
+.covers-book, .covers-poster { --cols: 4; max-width: 1040px; }
+.covers-game { --cols: 9; gap: 26px clamp(10px, 1.4vw, 18px); }
+.covers.one { --cols: 1; }
+.cv { position: relative; display: grid; gap: 3px; align-content: start; }
+.cv-art {
+  position: relative; aspect-ratio: var(--ar, 2 / 3); overflow: hidden; border-radius: 5px; background: #e9e4da;
+  box-shadow: 0 2px 0 rgb(0 0 0 / .05), 0 16px 28px rgb(21 32 43 / .2); rotate: var(--tilt); transition: rotate .4s var(--pop), scale .4s var(--pop);
+}
+.cv-pic { position: relative; margin-bottom: 9px; }
+.cv-art img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .cv:hover .cv-art { rotate: 0deg; scale: 1.03; } }
+.covers-album .cv-art { --ar: 1; border-radius: 3px; }
+.covers-game .cv-art { --ar: 2 / 3; border-radius: 4px; }
+.covers-book .cv-art { border-radius: 2px 6px 6px 2px; }
+.covers-book .cv-art::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 7%; background: linear-gradient(90deg, rgb(0 0 0 / .28), rgb(255 255 255 / .08) 70%, transparent); }
+.cv b { font-size: 1rem; line-height: 1.2; }
+.cv-sub { font: 400 1.15rem/1.1 var(--hand); color: var(--ink-2); }
+.covers-game b { font-size: .875rem; }
+.covers-game .cv-sub { font-size: 1rem; }
+/* a sticker on the bottom corner of the cover, clear of the title: "Better than you", "Casual" */
+.cv-tag {
+  position: absolute; right: -8px; bottom: 14px; z-index: 2; padding: 3px 8px; border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--orange); font: 700 .625rem/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; rotate: 5deg;
+}
+@media (max-width: 1100px) { .covers-game { --cols: 5; } }
+@media (max-width: 760px) {
+  .covers-album, .covers-book, .covers-poster { --cols: 2; gap: 26px 18px; }
+  .covers-game { --cols: 3; }
+}
+
+/* the animation: stills that open the videos */
+.vid a { position: relative; }
+.play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 2px solid var(--ink); border-radius: 50%; background: var(--orange); box-shadow: 0 10px 24px rgb(0 0 0 / .3); transition: scale .3s var(--pop); }
+.play::after { content: ""; position: absolute; left: 25px; top: 19px; border-style: solid; border-width: 12px 0 12px 18px; border-color: transparent transparent transparent var(--ink); }
+@media (hover: hover) { .vid:hover .play { scale: 1.1; } }
+
+/* projects, linked to the main site */
+.rev .builds { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+.rev .builds b { font-size: 1.25rem; }
+@media (max-width: 860px) { .rev .builds { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .rev .builds { grid-template-columns: minmax(0, 1fr); } }
+
+/* Arch: a little terminal */
+.code {
+  width: 100%; margin: 0; padding: 20px 22px; overflow-x: auto; border-radius: 10px; background: var(--tty-bg); color: var(--tty-fg);
+  font: 400 .875rem/1.65 var(--mono); box-shadow: 0 18px 34px rgb(21 32 43 / .25); rotate: 1deg;
+}
+
+/* the rating on each folder, in the same brown ink as the tab */
+.snap-stars { display: block; width: fit-content; margin-top: 10px; font-size: 1.15rem; letter-spacing: .04em; --star: #4b3c25; --star-off: rgb(75 60 37 / .22); }
+.snap-stars.none { visibility: hidden; }
+@media (max-width: 860px) { .snap-stars { font-size: .9rem; margin-top: 7px; } }
