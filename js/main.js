@@ -1,6 +1,7 @@
 /* ============================================================================
-   main.js: builds the day from data.js, moves the sky and the clock as you
-   scroll, and runs the little interactive bits.
+   main.js
+   1. builds the site from data.js
+   2. the login terminal, the loading bar, and the site "breaking through"
    ========================================================================== */
 
 (function () {
@@ -15,439 +16,155 @@
     .replace(/(^|[\s(\[{"“])'/g, "$1‘").replace(/'/g, "’")
     .replace(/(^|[\s(\[{‘])"/g, "$1“").replace(/"/g, "”");
   const t = s => esc(smart(s));
-  const pad = (n, w = 2) => String(n).padStart(w, "0");
-  const soon = (item, label = "filling this in soon") => item && item.soon ? `<span class="soon">${esc(label)}</span>` : "";
-  const rng = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 2147483647; return h || 1; };
-  const onView = (el, fn, threshold = .3) => {
-    if (!("IntersectionObserver" in window)) return fn();
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); fn(); } }), { threshold });
-    io.observe(el);
-  };
-  const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
-  const fmt = (min, short) => {
-    min = Math.round(min) % 1440;
-    const h = Math.floor(min / 60), m = min % 60, ap = h < 12 ? "am" : "pm", h12 = h % 12 || 12;
-    return short ? [`${h12}:${pad(m)}`, ap] : `${h12}:${pad(m)} ${ap}`;
-  };
-  const pol = (p, extra = "", style = "") => p ? `
-    <figure class="pol ${extra}"${style ? ` style="${style}"` : ""}>
+  const soon = (item, label = "filling this in soon") => item && item.soon ? ` <span class="soon">${esc(label)}</span>` : "";
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const pol = (p, extra = "") => `
+    <figure class="pol ${esc(p.shape || "")} ${extra}">
       ${p.full ? `<a href="${esc(p.full)}" data-zoom="${esc(p.full)}" aria-label="${esc(p.alt)} (opens larger)">` : ""}
       <img src="${esc(p.src)}" alt="${esc(p.alt || "")}" loading="lazy">
       ${p.full ? "</a>" : ""}
       ${p.caption ? `<figcaption>${t(p.caption)}</figcaption>` : ""}
-    </figure>` : "";
+    </figure>`;
 
-  /* ---------------- each kind of moment ---------------- */
+  /* =========================================================================
+     1. THE SITE
+     ========================================================================= */
+  const H = D.hero;
+  $("#top").innerHTML = `
+    <div class="wrap">
+      <div>
+        <p class="hello">${t(H.hello)}</p>
+        <h1 id="hero-h" tabindex="-1"><span>${t(D.me.first)},</span>off the clock</h1>
+        <p class="hero-sub">${t(H.sub)}</p>
+        <p class="hero-aside">${t(H.aside)} <a href="${esc(D.me.main)}">williamcain.net</a> ↗</p>
+      </div>
+      <div class="hero-photos">${H.photos.map(p => pol(p)).join("")}</div>
+    </div>`;
+
   const R = {};
-
-  R.pets = m => `
-    <div class="pets">
-      ${m.pets.map(p => `
-        <div class="pet">
-          ${pol(p, "", `--tilt:${p.species === "Cat" ? -3 : 2}deg`)}
-          <div class="pet-tag">
-            <b>${t(p.name)} ${soon(p, "name soon")}</b>
-            <p>${t(p.species)} · ${t(p.breed)}</p>
-            <p class="hand">${t(p.role)}</p>
-          </div>
-        </div>`).join("")}
-    </div>`;
-
-  R.stereo = m => `
-    <div class="stereo">
-        <div class="hu" data-stereo>
-          <span class="hu-brand">PIONEER</span>
-          <div class="hu-screen" aria-live="polite">
-            <p class="hu-track"><span></span></p>
-            <p class="hu-meta"></p>
-            <div class="hu-eq" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k}"></i>`).join("")}</div>
-          </div>
-          <div class="hu-btns">
-            <button type="button" data-act="prev" aria-label="Previous album">⏮</button>
-            <button type="button" data-act="play" aria-label="Pause">⏸</button>
-            <button type="button" data-act="next" aria-label="Next album">⏭</button>
-          </div>
-        </div>
-        <ol class="tracklist card">
-          ${m.records.map((r, i) => `<li><button type="button" data-i="${i}"><span class="n">${pad(i + 1)}</span><b>${t(r.album)}</b><span class="by">${t(r.artist)}${r.note ? ` · ${t(r.note)}` : ""} ${soon(r, "soon")}</span></button></li>`).join("")}
-        </ol>
-    </div>`;
-
-  R.race = m => {
-    const rs = m.races, miles = rs.reduce((a, r) => a + r.mi, 0), feet = rs.reduce((a, r) => a + r.ft, 0);
+  R.racing = s => {
+    const rs = s.races, miles = rs.reduce((a, r) => a + r.mi, 0), feet = rs.reduce((a, r) => a + r.ft, 0);
     const best = rs.filter(r => r.start && r.place).map(r => r.start - r.place).sort((a, b) => b - a)[0];
-    const ord = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+    const ord = n => { const x = ["th", "st", "nd", "rd"], v = n % 100; return n + (x[(v - 20) % 10] || x[v] || x[0]); };
     const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
     return `
-    <p class="race-sum">${rs.length} races · ${miles.toFixed(1)} miles · ${feet.toLocaleString()} ft climbed${best ? ` · <b>passed ${best} riders</b> in one race` : ""}</p>
-    <ol class="plates" aria-label="Races">
-      ${rs.map((r, i) => `
-        <li class="plate${r.champs ? " champs" : ""}" style="--tilt:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">
-          <div class="plate-card">
-            <p class="plate-race">${t(r.champs ? "Championship" : r.name)}</p>
-            <p class="plate-no">${esc(D.me.plate)}</p>
-            <p class="plate-meta">${esc(day(r.date))} · ${r.mi.toFixed(1)} mi</p>
-            ${r.place ? `<p class="plate-stamp" title="Started ${ord(r.start)}, finished ${ord(r.place)} of ${r.field}">${ord(r.start)} → ${ord(r.place)} <b>+${r.start - r.place}</b></p>` : r.prs ? `<p class="plate-pr">${r.prs} PRs</p>` : ""}
-          </div>
-        </li>`).join("")}
-    </ol>
-    <div class="race-photos">${m.photos.map(p => pol(p)).join("")}</div>
-    <p class="strava-row">
-      <a class="btn btn-orange" href="${esc(D.me.strava)}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 17.9 13.3 13.8h-3.1L15.4 24l5.1-10.2h-3.1M10.4 0 3.5 13.8h4.1l2.8-5.5 2.8 5.5h4.1"/></svg>
-        Follow me on Strava <span aria-hidden="true">↗</span>
-      </a>
-    </p>`;
-  };
-
-  R.snap = m => `
-    <div class="snap">
-      ${pol(m.photo)}
-      <div class="rating"><p class="stars-row" aria-label="5 out of 5">★★★★★</p><p class="hand">would refuel again</p></div>
-    </div>`;
-
-  R.planes = m => `
-    <div class="prints">${m.photos.map(p => pol(p)).join("")}</div>
-    ${m.more ? `<p class="planes-more">more of these on <a href="${esc(m.more.href)}">${t(m.more.label)}</a> →</p>` : ""}`;
-
-  R.range = m => {
-    const target = tg => `
-      <svg viewBox="-6 -6 12 12" aria-hidden="true">
-        ${[5, 4, 3, 2, 1].map(r => `<circle r="${r}" class="${r <= 2 ? "ring-in" : "ring"}"/>`).join("")}
-        <circle r=".35" class="x"/><path d="M-5.6 0 H5.6 M0 -5.6 V5.6" class="cross"/>
-        ${(tg.holes || []).map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r=".26" class="hole-rim"/><circle r=".17" class="hole"/></g>`).join("")}
-      </svg>`;
-    return `
-    <div class="range">
-      <div class="rules-note"><h3>Range rules</h3><ol>${m.rules.map(r => `<li>${t(r)}</li>`).join("")}</ol></div>
-      <ul class="targets">
-        ${m.targets.map((tg, i) => `
-          <li class="tgt" style="--tilt:${[-2, 1.5, -1][i % 3]}deg">
-            <button class="tgt-paper" type="button" aria-label="Look closer at the ${esc(tg.title)} target">${target(tg)}</button>
-            <div class="tgt-tag">
-              <b>${t(tg.title)}</b>
-              <dl>
-                <div><dt>Gear</dt><dd>${t(tg.gear) || "—"}</dd></div>
-                <div><dt>Dist</dt><dd>${t(tg.distance) || "—"}</dd></div>
-                <div><dt>Group</dt><dd>${t(tg.group) || "—"}</dd></div>
-              </dl>
-              ${tg.note ? `<p class="hand">${t(tg.note)}</p>` : ""}
-              ${soon(tg)}
+      <div class="mosaic">${s.photos.map(p => pol(p)).join("")}</div>
+      <p class="race-sum">The 2026 season: ${rs.length} races, ${miles.toFixed(1)} miles, ${feet.toLocaleString()} feet of climbing${best ? `, and <b>${best} riders passed</b> in one race` : ""}.</p>
+      <ol class="plates" aria-label="Races">
+        ${rs.map((r, i) => `
+          <li class="plate${r.champs ? " champs" : ""}">
+            <div class="plate-card" style="--tilt:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">
+              <p class="plate-race">${t(r.champs ? "Championship" : r.name)}</p>
+              <p class="plate-no">${esc(D.me.plate)}</p>
+              <p class="plate-meta">${esc(day(r.date))} · ${r.mi.toFixed(1)} mi</p>
+              ${r.place ? `<p class="plate-tag hot" title="Started ${ord(r.start)}, finished ${ord(r.place)} of ${r.field}">${ord(r.start)} → ${ord(r.place)}</p>` : r.prs ? `<p class="plate-tag">${r.prs} PRs</p>` : ""}
             </div>
           </li>`).join("")}
-      </ul>
-    </div>`;
-  };
-
-  const PARTS = {
-    radar: `<rect x="10" y="44" width="60" height="26" rx="3" fill="#1f4fc4" stroke="#15202b" stroke-width="2"/><circle cx="26" cy="57" r="9" fill="#e9edf2" stroke="#15202b" stroke-width="2"/><circle cx="54" cy="57" r="9" fill="#e9edf2" stroke="#15202b" stroke-width="2"/><rect x="30" y="70" width="20" height="14" fill="#15202b"/><path d="M40 38 a26 26 0 0 1 0 -26 M40 38 a16 16 0 0 1 0 -16" fill="none" stroke="#ff5a1f" stroke-width="2.5" stroke-linecap="round"/>`,
-    sensor: `<rect x="18" y="10" width="44" height="22" rx="3" fill="#ff5a1f" stroke="#15202b" stroke-width="2"/><rect x="24" y="15" width="14" height="6" fill="#ffc928"/><path d="M26 32 v42 l6 8 l6 -8 v-42 M42 32 v42 l6 8 l6 -8 v-42" fill="#ffc928" stroke="#15202b" stroke-width="2"/>`,
-    radio: `<rect x="4" y="24" width="72" height="40" rx="5" fill="#15202b"/><rect x="11" y="30" width="40" height="15" rx="2" fill="#2b0d03"/><text x="14" y="41" font-size="8.5" fill="#ff5a1f" font-family="monospace">FM 98.5</text><circle cx="62" cy="44" r="8" fill="#3c4753" stroke="#fffdf8" stroke-width="1.5"/>${[0, 1, 2, 3].map(k => `<rect x="${12 + k * 10}" y="50" width="7" height="6" rx="1" fill="#4b5560"/>`).join("")}`,
-    mystery: `<rect x="10" y="14" width="60" height="60" rx="8" fill="none" stroke="#15202b" stroke-width="2.5" stroke-dasharray="7 6"/><text x="40" y="57" text-anchor="middle" font-size="34" fill="#ff5a1f" font-family="Gochi Hand, cursive">?</text>`,
-  };
-  R.bench = m => `
-    <div class="bench">
-      <div class="graph">
-        <div class="bb">
-          <div class="rail" aria-hidden="true"></div>
-          <ul class="leds" aria-hidden="true">${["#ff3b3b", "#ffb400", "#ffe600", "#33d17a", "#3b82ff", "#b14bff"].map((c, i) => `<li style="--c:${c};--i:${i}"></li>`).join("")}</ul>
-          <div class="parts" role="listbox" tabindex="0" aria-label="Builds. Use the arrow keys to pick one.">
-            ${m.builds.map((b, i) => `<div class="part" role="option" id="part-${i}" aria-selected="${i === 0}" data-i="${i}"><svg viewBox="0 0 80 90" aria-hidden="true">${PARTS[b.part] || PARTS.mystery}</svg><span>${t(b.title)}</span></div>`).join("")}
-          </div>
-          <div class="rail" aria-hidden="true"></div>
-        </div>
-        <p class="bench-hint">↑ tap a part to see what it is</p>
-      </div>
-      <article class="spec card" aria-live="polite"></article>
-    </div>`;
-
-  R.games = m => `
-    <div class="games">
-      ${pol(m.photo)}
-      <div class="saves card">
-        <h3>Save files</h3>
-        <ol>
-          ${m.slots.map((g, i) => `
-            <li>
-              <span class="box${g.soon ? "" : " done"}" aria-hidden="true"></span>
-              <b>${t(g.title)}</b>
-              <span class="meta">${[g.platform, g.hours && `${g.hours} hrs`].filter(Boolean).map(esc).join(" · ") || `slot ${i + 1}`}</span>
-              <p class="take">${t(g.take)} ${soon(g, "soon")}</p>
-            </li>`).join("")}
-        </ol>
-      </div>
-    </div>`;
-
-  R.shows = m => `
-    <div class="shows">
-      <div class="tv">
-        <div class="tv-screen">
-          <p class="tv-genre"></p><p class="tv-title"></p><p class="tv-ch"></p>
-          <div class="tv-static" aria-hidden="true"></div>
-        </div>
-        <div class="tv-side">
-          <button class="knob" type="button" aria-label="Change the channel"></button>
-          <span class="knob-label">ch.</span>
-          <span class="grille" aria-hidden="true"></span>
-        </div>
-      </div>
-      <ol class="listing card">
-        ${m.listings.map((s, i) => `<li><button type="button" data-i="${i}"><span class="ch">CH ${3 + i * 4}</span><b>${t(s.title)}</b><span class="st" aria-label="${s.stars} stars">${"★".repeat(s.stars)}</span><span class="nt">${t(s.genre)} · ${t(s.note)} ${soon(s, "soon")}</span></button></li>`).join("")}
       </ol>
-    </div>`;
+      <div class="sec-cta">
+        <a class="btn btn-orange" href="${esc(D.me.strava)}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 17.9 13.3 13.8h-3.1L15.4 24l5.1-10.2h-3.1M10.4 0 3.5 13.8h4.1l2.8-5.5 2.8 5.5h4.1"/></svg>
+          Follow me on Strava <span aria-hidden="true">↗</span>
+        </a>
+        <p class="hand">numbers from Strava</p>
+      </div>`;
+  };
 
-  R.late = m => `
-    <div class="late">
-      ${pol(m.photo)}
-      <blockquote class="quote"><p>${t(m.quote.text)}</p><footer>${t(m.quote.by)}, my favorite quote</footer></blockquote>
-    </div>
-    <ul class="stickers" aria-label="Other things about me">
-      ${m.stickers.map((s, i) => `
-        <li class="stk" style="--r:${[-6, 4, -3, 7, -5, 3][i % 6]}deg;--c:${esc(s.color)}">
-          <div class="stk-in">
-            <button class="stk-front" type="button" aria-expanded="false">${t(s.front)}</button>
-            <div class="stk-back">
-              <p>${t(s.back)}</p>
-              ${s.href ? `<a href="${esc(s.href)}">more on williamcain.net ↗</a>` : ""}
-              <button class="stk-close" type="button" aria-label="Flip back">↺</button>
-            </div>
+  R.music = s => `
+    <ul class="records">
+      ${s.records.map((r, i) => `
+        <li class="rec">
+          <div class="sleeve" style="--c:${esc(r.color || "#15202b")};--tilt:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">
+            ${r.cover ? `<img src="${esc(r.cover)}" alt="${esc(r.album)} cover" loading="lazy">` : `<span class="sleeve-blank" aria-hidden="true"></span>`}
           </div>
+          <b>${t(r.album)}</b>
+          <span>${t(r.artist)}${soon(r, "soon")}</span>
         </li>`).join("")}
     </ul>`;
 
-  R.end = m => `
-    <div class="end">
-      <p class="zzz" aria-hidden="true"><span style="--k:0">z</span><span style="--k:1">z</span><span style="--k:2">Z</span></p>
-      <p class="end-sign">${t(m.signoff)}</p>
-      <div class="end-links">
-        <a class="btn btn-orange" href="${esc(D.me.strava)}" target="_blank" rel="noopener">Strava ↗</a>
-        <a class="btn" href="${esc(D.me.main)}">williamcain.net</a>
-        <a class="btn btn-ink" href="mailto:${esc(D.me.email)}">${esc(D.me.email)}</a>
-      </div>
-      <p class="end-small">© ${new Date().getFullYear()} ${t(D.me.name)} · the professional side lives at <a href="${esc(D.me.main)}">williamcain.net</a></p>
+  R.games = s => `
+    <div class="split">
+      <div class="duo">${s.photos.map(p => pol(p)).join("")}</div>
+      <ul class="list">${s.games.map(g => `<li><b>${t(g.title)}</b><span>${t(g.detail)}${soon(g, "soon")}</span></li>`).join("")}</ul>
     </div>`;
 
-  /* ---------------- sky colours for each time of day ---------------- */
-  // [minute of the day, top colour, bottom colour]
-  const SKY = [
-    [330, "#c9b6e4", "#ffd2bd"],
-    [360, "#ffc7b0", "#ffe7cf"],
-    [450, "#b9dcff", "#ffeedd"],
-    [540, "#9fd0ff", "#e4f2ff"],
-    [720, "#7fbcff", "#d8ecff"],
-    [900, "#8cc4ff", "#ffefd6"],
-    [1020, "#ffbf7a", "#ffe6b3"],
-    [1140, "#d27a8e", "#ffad7a"],
-    [1260, "#2d3170", "#7d5394"],
-    [1380, "#131a3c", "#283364"],
-    [1440, "#0b1026", "#1b2249"],
-  ];
-  const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
-  const mix = (a, b, f) => { const A = hex(a), B = hex(b); return "#" + A.map((v, k) => Math.round(v + (B[k] - v) * f).toString(16).padStart(2, "0")).join(""); };
-  const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-  function skyAt(min) {
-    if (min <= SKY[0][0]) return [SKY[0][1], SKY[0][2]];
-    for (let k = 1; k < SKY.length; k++) {
-      if (min <= SKY[k][0]) {
-        const [a, at, ab] = SKY[k - 1], [b, bt, bb] = SKY[k], f = (min - a) / (b - a);
-        return [mix(at, bt, f), mix(ab, bb, f)];
-      }
-    }
-    return [SKY.at(-1)[1], SKY.at(-1)[2]];
-  }
+  R.shows = s => `
+    <ul class="posters">
+      ${s.shows.map(x => `
+        <li class="poster">
+          <div class="poster-img" style="--c:${esc(x.color || "#cfe5ff")}">
+            ${x.poster ? `<img src="${esc(x.poster)}" alt="${esc(x.title)} poster" loading="lazy">` : `<span class="ph" aria-hidden="true">poster</span>`}
+          </div>
+          <b>${t(x.title)}${soon(x, "soon")}</b>
+          <span class="meta">${t(x.genre)} · <span class="stars" aria-label="${x.stars} out of 5">${"★".repeat(x.stars)}</span></span>
+        </li>`).join("")}
+    </ul>`;
 
-  // the sky colour at a given minute, a little toward the horizon
-  const skyCol = min => { const [a, b] = skyAt(min); return mix(a, b, .35); };
-
-  /* ---------------- build the page ---------------- */
-  const I = D.intro;
-  const intro = $("#top");
-  intro.style.setProperty("--band", `linear-gradient(${skyCol(330)}, ${skyCol(360)})`);
-  intro.innerHTML = `<div class="intro-in">
-    <p class="hello">${t(I.hello)}</p>
-    <h1 id="intro-h"><span>${t(D.me.first)},</span> off the clock</h1>
-    <p class="intro-sub">${t(I.sub)} <b>6am → midnight</b></p>
-    <p class="intro-aside">${t(I.aside)} <a href="${esc(D.me.main)}">williamcain.net</a> ↗</p>
-    <div class="alarm" aria-hidden="true">
-      <svg viewBox="0 0 200 220">
-        <g class="ring">
-          <path d="M40 40 a30 30 0 0 1 42 -8 M160 40 a30 30 0 0 0 -42 -8" fill="#ffc928" stroke="#15202b" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="100" cy="110" r="72" fill="#fffdf8" stroke="#15202b" stroke-width="6"/>
-          ${Array.from({ length: 12 }, (_, k) => { const a = k * Math.PI / 6; return `<line x1="${100 + 58 * Math.sin(a)}" y1="${110 - 58 * Math.cos(a)}" x2="${100 + 64 * Math.sin(a)}" y2="${110 - 64 * Math.cos(a)}" stroke="#15202b" stroke-width="${k % 3 ? 3 : 5}" stroke-linecap="round"/>`; }).join("")}
-          <path d="M100 110 V66 M100 110 L130 110" stroke="#15202b" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="100" cy="110" r="6" fill="#ff5a1f"/>
-          <path d="M58 172 l-14 18 M142 172 l14 18" stroke="#15202b" stroke-width="6" stroke-linecap="round"/>
-        </g>
-        <path d="M18 24 l-10 -8 M182 24 l10 -8 M10 52 l-10 0 M190 52 l10 0" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <a class="start" href="#${esc(D.day[0].id)}">↓ start the day</a></div>`;
-
-  const dayEl = $("#day");
-  dayEl.innerHTML = D.day.map((m, i) => {
-    const a = toMin(m.time), b = D.day[i + 1] ? toMin(D.day[i + 1].time) : a + 30;
-    const [hm, ap] = fmt(a, true);
-    const ca = skyCol(a), cb = skyCol(b);
-    const dark = lum(mix(ca, cb, .2)) < .2;
+  R.range = s => {
+    const target = tg => `
+      <svg viewBox="-6 -6 12 12" aria-hidden="true">
+        ${[5, 4, 3, 2, 1].map(r => `<circle r="${r}" class="${r <= 2 ? "ring-in" : "ring"}"/>`).join("")}
+        <circle r=".35" class="xring"/><path d="M-5.6 0 H5.6 M0 -5.6 V5.6" class="cross"/>
+        ${(tg.holes || []).map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r=".26" class="hole-rim"/><circle r=".17" class="hole"/></g>`).join("")}
+      </svg>`;
     return `
-    <li class="moment m-${esc(m.kind)}${dark ? " dark" : ""}" id="${esc(m.id)}" data-min="${a}" style="--band:linear-gradient(${ca}, ${cb})">
-      <div class="m-wrap">
-        <div class="m-time"><p class="m-clock"><span>${a >= 1440 ? "12:00" : hm}</span><small>${a >= 1440 ? "midnight" : ap}</small></p></div>
-        <div class="m-body">
-          <header class="m-head"><h2>${t(m.title)}</h2>${m.note ? `<p class="m-note">${t(m.note)}</p>` : ""}</header>
-          ${(R[m.kind] || (() => ""))(m)}
+      <div class="range">
+        <div class="targets">
+          ${s.targets.map((tg, i) => `
+            <figure class="tgt" style="--tilt:${i % 2 ? 2 : -2}deg">
+              <div class="tgt-paper">${target(tg)}</div>
+              <figcaption><b>${t(tg.detail)}</b>${tg.note ? `<span>${t(tg.note)}</span>` : ""}${soon(tg, "soon")}</figcaption>
+            </figure>`).join("")}
         </div>
+        <div class="rules"><h3>Range rules</h3><ol>${s.rules.map(r => `<li>${t(r)}</li>`).join("")}</ol></div>
+      </div>`;
+  };
+
+  R.bench = s => `
+    <p class="sub">The head unit swap, start to finish</p>
+    <div class="trio">${s.photos.map(p => pol(p)).join("")}</div>
+    <ul class="builds">
+      ${s.builds.map(b => `<li><b>${t(b.title)}</b><p>${t(b.detail)}${soon(b, "soon")}</p>${b.href ? `<a href="${esc(b.href)}">Write-up on williamcain.net ↗</a>` : ""}</li>`).join("")}
+    </ul>`;
+
+  R.pets = s => `
+    <div class="pets">
+      ${s.pets.map(p => `<div class="pet">${pol(p)}<div class="pet-tag"><b>${t(p.name)}${soon(p, "name soon")}</b><p>${t(p.about)}</p></div></div>`).join("")}
+    </div>`;
+
+  R.roll = s => `<div class="roll">${s.photos.map(p => pol(p)).join("")}</div>`;
+
+  $("#sections").innerHTML = D.sections.map(s => `
+    <section class="sec sec-${esc(s.kind)}" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
+      <div class="wrap">
+        <header class="sec-head"><h2 id="${esc(s.id)}-h">${t(s.title)}</h2>${s.note ? `<p class="note-line">${t(s.note)}</p>` : ""}</header>
+        ${(R[s.kind] || (() => ""))(s)}
       </div>
-    </li>`;
-  }).join("");
+    </section>`).join("");
 
-  /* ---------------- interactive bits ---------------- */
+  $("#navLinks").innerHTML = D.sections.map(s => `<a href="#${esc(s.id)}">${t(s.nav || s.title)}</a>`).join("");
 
-  // car stereo
-  $$("[data-stereo]").forEach(hu => {
-    const m = D.day.find(x => x.kind === "stereo"), recs = m.records;
-    const list = $$(".tracklist button", hu.parentElement);
-    let i = 0, playing = !REDUCED, sec = 0;
-    const track = $(".hu-track span", hu), meta = $(".hu-meta", hu), playBtn = $('[data-act="play"]', hu);
-    function show(n) {
-      i = (n + recs.length) % recs.length; sec = 0;
-      const line = `♪ ${smart(recs[i].album)} · ${smart(recs[i].artist)}`;
-      track.textContent = line + "\u2003\u2003" + line + "\u2003\u2003";
-      list.forEach((b, k) => b.classList.toggle("on", k === i));
-      tick();
-    }
-    function tick() { meta.textContent = `DISC ${pad(i + 1)} · ${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`; }
-    function setPlay(p) {
-      playing = p; hu.classList.toggle("playing", p);
-      playBtn.textContent = p ? "⏸" : "▶"; playBtn.setAttribute("aria-label", p ? "Pause" : "Play");
-    }
-    $('[data-act="prev"]', hu).addEventListener("click", () => show(i - 1));
-    $('[data-act="next"]', hu).addEventListener("click", () => show(i + 1));
-    playBtn.addEventListener("click", () => setPlay(!playing));
-    list.forEach(b => b.addEventListener("click", () => { show(+b.dataset.i); setPlay(true); }));
-    setInterval(() => { if (playing && !document.hidden) { sec++; tick(); } }, 1000);
-    show(0); setPlay(playing);
-  });
+  $("#foot").innerHTML = `
+    <div class="wrap">
+      <p class="foot-sign">${t(D.signoff)}</p>
+      <div class="foot-links">
+        <a class="btn btn-orange" href="${esc(D.me.strava)}" target="_blank" rel="noopener">Strava ↗</a>
+        <a class="btn" href="${esc(D.me.main)}">williamcain.net</a>
+        <a class="btn btn-ghost" href="mailto:${esc(D.me.email)}">${esc(D.me.email)}</a>
+      </div>
+      <p class="foot-small">© ${new Date().getFullYear()} ${t(D.me.name)} · <button type="button" id="logout">log out and watch the intro again</button></p>
+    </div>`;
 
-  // range targets: tap to look closer
-  $$(".tgt-paper").forEach(b => b.addEventListener("click", () => {
-    const li = b.closest(".tgt"), on = !li.classList.contains("zoom");
-    $$(".tgt").forEach(x => x.classList.remove("zoom"));
-    li.classList.toggle("zoom", on);
-  }));
-
-  // workbench parts and their spec cards
-  $$(".bench").forEach(bench => {
-    const m = D.day.find(x => x.kind === "bench"), B = m.builds;
-    const parts = $$(".part", bench), list = $(".parts", bench), spec = $(".spec", bench);
-    let sel = 0;
-    function pick(n) {
-      sel = (n + B.length) % B.length; const b = B[sel];
-      parts.forEach((p, k) => { p.classList.toggle("on", k === sel); p.setAttribute("aria-selected", k === sel); });
-      list.setAttribute("aria-activedescendant", "part-" + sel);
-      spec.innerHTML = `
-        <p class="label">Part ${sel + 1} of ${B.length}</p>
-        <h3>${t(b.title)}</h3>
-        <p class="spec-sub">${t(b.sub)}</p>
-        <table>${b.specs.map(([k, v]) => `<tr><th>${t(k)}</th><td>${t(v)}</td></tr>`).join("")}</table>
-        <p class="spec-note">${t(b.note)}</p>
-        ${soon(b)}
-        ${b.photos ? `<div class="spec-photos">${b.photos.map((p, k) => pol(p, "", `--tilt:${[-3, 2, -1][k % 3]}deg`)).join("")}</div>` : ""}
-        ${b.href ? `<a class="spec-link" href="${esc(b.href)}">Full write-up on williamcain.net ↗</a>` : ""}`;
-    }
-    parts.forEach(p => p.addEventListener("click", () => pick(+p.dataset.i)));
-    list.addEventListener("keydown", e => {
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); pick(sel + 1); }
-      if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); pick(sel - 1); }
-    });
-    pick(0);
-    onView(bench, () => bench.classList.add("lit"));
-  });
-
-  // the TV
-  $$(".shows").forEach(box => {
-    const m = D.day.find(x => x.kind === "shows"), L = m.listings;
-    const scr = $(".tv-screen", box), rows = $$(".listing button", box), knob = $(".knob", box);
-    let sel = 0, turns = 0;
-    function tune(n, quiet) {
-      sel = (n + L.length) % L.length; const s = L[sel];
-      scr.style.setProperty("--a", s.colors[0]); scr.style.setProperty("--b", s.colors[1]);
-      $(".tv-title", box).innerHTML = t(s.title);
-      $(".tv-genre", box).textContent = s.genre;
-      $(".tv-ch", box).textContent = "CH " + (3 + sel * 4);
-      rows.forEach((r, k) => r.classList.toggle("on", k === sel));
-      if (!quiet && !REDUCED) { scr.classList.remove("tuning"); void scr.offsetWidth; scr.classList.add("tuning"); }
-    }
-    knob.addEventListener("click", () => { turns++; knob.style.setProperty("--turn", turns * 60 + "deg"); tune(sel + 1); });
-    rows.forEach(r => r.addEventListener("click", () => tune(+r.dataset.i)));
-    tune(0, true);
-  });
-
-  // stickers flip over
-  $$(".stk").forEach(li => {
-    const front = $(".stk-front", li), back = $(".stk-close", li);
-    const flip = on => { li.classList.toggle("flipped", on); front.setAttribute("aria-expanded", on); (on ? back : front).focus({ preventScroll: true }); };
-    front.addEventListener("click", () => flip(true));
-    back.addEventListener("click", () => flip(false));
-  });
-
-  const root = document.documentElement, clockTime = $("#clockTime"), clockBtn = $("#clock");
-  const moments = $$(".moment");
-  const marks = () => [{ y: 0, min: 345 }, ...moments.map(el => ({ y: el.getBoundingClientRect().top + scrollY, min: +el.dataset.min }))];
-  let M = marks(), lastShown = "", cur = 0;
-
-  function timeNow() {
-    const y = scrollY + 40;
-    if (innerHeight + scrollY >= root.scrollHeight - 4) return M.at(-1).min;
-    for (let k = M.length - 1; k >= 0; k--) {
-      if (y >= M[k].y) {
-        const next = M[k + 1];
-        if (!next) return M[k].min;
-        return M[k].min + (next.min - M[k].min) * Math.min(1, (y - M[k].y) / (next.y - M[k].y));
-      }
-    }
-    return M[0].min;
+  // nav: highlight the section you're in
+  const links = $$("#navLinks a");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) links.forEach(a => a.toggleAttribute("aria-current", a.hash === "#" + e.target.id));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    $$(".sec").forEach(s => io.observe(s));
   }
 
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const min = timeNow();
-    // the clock
-    const shown = min >= 1440 ? "12:00 am" : fmt(Math.round(min / 5) * 5);
-    if (shown !== lastShown) { clockTime.textContent = shown; lastShown = shown; }
-    clockBtn.style.setProperty("--hh", ((min / 60) % 12) * 30 + "deg");
-    clockBtn.style.setProperty("--mh", (min % 60) * 6 + "deg");
-    $('meta[name="theme-color"]').setAttribute("content", skyCol(min));
-    cur = moments.findLastIndex(el => +el.dataset.min <= min + .5);
-    root.toggleAttribute("data-dark", cur >= 0 && moments[cur].classList.contains("dark"));
-  }
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener("resize", () => { M = marks(); update(); });
-  addEventListener("load", () => { M = marks(); update(); });
-  update();
-
-  /* ---------------- schedule ---------------- */
-  const sched = $("#schedule"), schedList = $("#schedList");
-  schedList.innerHTML = D.day.map(m => `<li><a href="#${esc(m.id)}"><span class="tm">${toMin(m.time) >= 1440 ? "12:00 am" : esc(fmt(toMin(m.time)))}</span><span class="tt">${t(m.title)}</span></a></li>`).join("");
-  clockBtn.addEventListener("click", () => {
-    $$("a", schedList).forEach((a, k) => a.toggleAttribute("aria-current", k === cur));
-    sched.showModal();
-    ($("a[aria-current]", schedList) || $("a", schedList)).focus({ preventScroll: true });
-  });
-  sched.addEventListener("click", e => {
-    if (e.target === sched || e.target.closest("[data-close]")) return sched.close();
-    const a = e.target.closest("a");
-    if (a) {
-      e.preventDefault(); sched.close();
-      const id = a.getAttribute("href").slice(1);
-      document.getElementById(id).scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
-      history.replaceState(null, "", "#" + id);
-    }
-  });
-
-  /* ---------------- photo viewer ---------------- */
+  // photo viewer
   const viewer = $("#viewer"), vimg = $("#viewerImg");
   document.addEventListener("click", e => {
     const z = e.target.closest("[data-zoom]");
@@ -457,4 +174,205 @@
     viewer.showModal();
   });
   viewer.addEventListener("click", () => viewer.close());
+
+  /* =========================================================================
+     2. THE LOGIN TERMINAL
+     ========================================================================= */
+  const root = document.documentElement, gate = $("#gate");
+  const L = D.login;
+  const outside = [$("#site"), $("#nav"), $("#foot")];
+  const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
+
+  $("#logout").addEventListener("click", () => {
+    try { sessionStorage.removeItem("life-in"); } catch (e) {}
+    history.replaceState(null, "", location.pathname);
+    location.reload();
+  });
+
+  if (!root.classList.contains("locked")) { theme("#d9ecff"); return; }   // already logged in this visit
+
+  outside.forEach(el => el.inert = true);
+  $("#noteUser").textContent = L.user;
+  $("#notePass").textContent = L.pass;
+
+  const out = $("#termOut"), form = $("#termForm"), input = $("#termInput"), prompt = $("#termPrompt"), note = $("#note");
+  const line = (html = "") => { const p = document.createElement("p"); p.innerHTML = html; out.appendChild(p); $("#term").scrollTop = 1e6; return p; };
+  const fast = REDUCED ? 0 : 1;
+  let stage = "user", username = "", busy = false, fails = 0, finished = false;
+
+  async function typeInto(p, text, prefix = "", speed = 45) {
+    for (let i = 1; i <= text.length; i++) { p.innerHTML = prefix + esc(text.slice(0, i)); await sleep(speed * fast); }
+  }
+
+  async function boot() {
+    const lines = [
+      `<span class="dim">:: running early hook [udev]</span>`,
+      `[  <span class="ok">OK</span>  ] Started <span class="bold">Journal Service</span>.`,
+      `[  <span class="ok">OK</span>  ] Mounted <span class="bold">/home/${esc(L.user)}</span>.`,
+      `[  <span class="ok">OK</span>  ] Started <span class="bold">Red Bull Daemon</span>.`,
+      `[  <span class="ok">OK</span>  ] Started <span class="bold">Strava Sync</span>.`,
+      `[  <span class="ok">OK</span>  ] Reached target <span class="bold">Off The Clock</span>.`,
+      ``,
+      `Arch Linux 6.12.1-arch1-1 (tty1)`,
+      ``,
+    ];
+    for (const l of lines) { line(l); await sleep(110 * fast); }
+    form.hidden = false;
+    input.focus({ preventScroll: true });
+  }
+
+  function ask(which) {
+    stage = which;
+    prompt.textContent = which === "user" ? `${L.host} login:` : "Password:";
+    input.type = which === "user" ? "text" : "password";
+    input.value = "";
+    input.setAttribute("aria-label", which === "user" ? "Username" : "Password");
+    input.focus({ preventScroll: true });
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (busy) return;
+    const v = input.value.trim();
+    if (stage === "user") {
+      line(`${esc(L.host)} login: ${esc(v)}`);
+      username = v;
+      return ask("pass");
+    }
+    line("Password:");
+    busy = true; form.hidden = true;
+    await sleep(500 * fast);
+    if (username.toLowerCase() === L.user.toLowerCase() && v === L.pass) return enter();
+    fails++;
+    line(""); line(`<span class="red">Login incorrect</span>`); line("");
+    note.classList.remove("nudge"); void note.offsetWidth; note.classList.add("nudge");
+    if (fails >= 2) line(`<span class="dim">hint: check the sticky note</span>`);
+    busy = false; form.hidden = false; ask("user");
+  });
+
+  // tapping the sticky note types the login in for you
+  let autofilling = false;
+  note.addEventListener("click", async () => {
+    if (autofilling || busy || form.hidden) return;
+    autofilling = true;
+    if (stage === "user") {
+      input.value = ""; for (const c of L.user) { input.value += c; await sleep(70 * fast); }
+      form.requestSubmit();
+      await sleep(300 * fast);
+    }
+    input.value = ""; for (let i = 0; i < L.pass.length; i++) { input.value += L.pass[i]; await sleep(70 * fast); }
+    form.requestSubmit();
+    autofilling = false;
+  });
+
+  // tapping anywhere on the terminal brings the keyboard up
+  $("#term").addEventListener("click", () => { if (!form.hidden) input.focus({ preventScroll: true }); });
+  $("#skipIntro").addEventListener("click", () => finish());
+  addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("locked")) finish(); });
+
+  async function enter() {
+    const when = new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+    line(""); line(`Last login: ${esc(when)} on tty1`);
+    const cmd = line();
+    const ps1 = `[<span class="ok">${esc(L.user)}@${esc(L.host)}</span> <span class="blue">~</span>]$ `;
+    await sleep(400 * fast);
+    await typeInto(cmd, "startx --reality", ps1, 55);
+    await sleep(350 * fast);
+
+    const bar = line(), log = [
+      "mounting /home/william/races", "syncing strava: 5 races", "dusting off the record player", "loading save files",
+      "finding the remote", "reading the range rules", "heating up the soldering iron", "feeding the crew", "importing the camera roll",
+    ];
+    const W = 24;
+    for (let k = 0; k <= 100; k += 4) {
+      const n = Math.round(k / 100 * W);
+      bar.innerHTML = `<span class="bar-line">loading reality [${"#".repeat(n)}${"·".repeat(W - n)}] ${String(k).padStart(3)}%</span>`;
+      if (k % 12 === 0 && log.length) line(`  <span class="dim">${esc(log.shift())} ...</span> <span class="ok">ok</span>`);
+      await sleep(70 * fast);
+    }
+    await sleep(300 * fast);
+    line(""); line(`<span class="red">reality.sys: segmentation fault (core dumped)</span>`);
+    line(`<span class="red">kernel panic: can't keep pretending this is a terminal</span>`);
+    await sleep(250 * fast);
+    if (REDUCED) return finish();
+    gate.classList.add("shake");
+    await sleep(700);
+    await shatter();
+  }
+
+  /* ---- reality breaking: the terminal falls apart, the site comes through ---- */
+  function tear() {
+    const d = document.createElement("div");
+    d.className = "tear";
+    Object.assign(d.style, { left: Math.random() * 70 + "vw", top: Math.random() * 100 + "vh", width: 20 + Math.random() * 60 + "vw", height: 8 + Math.random() * 60 + "px" });
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 90 + Math.random() * 120);
+  }
+  async function glitch(n = 3) {
+    for (let i = 0; i < n && !finished; i++) {
+      root.classList.add("glitch"); tear(); tear();
+      await sleep(70 + Math.random() * 90);
+      root.classList.remove("glitch");
+      await sleep(40 + Math.random() * 120);
+    }
+  }
+
+  async function shatter() {
+    root.classList.add("s0");
+    theme("#0b0f14");
+    const N = innerWidth < 700 ? 10 : 16, shards = [];
+    const term = $("#term"), scroll = term.scrollTop;
+    for (let i = 0; i < N; i++) {
+      const sh = document.createElement("div");
+      sh.className = "shard";
+      sh.setAttribute("aria-hidden", "true");
+      const a = (i / N) * 100, b = ((i + 1) / N) * 100;
+      sh.style.clipPath = `inset(${a}% 0 ${100 - b}% 0)`;
+      const tc = term.cloneNode(true), nc = note.cloneNode(true);
+      [tc, nc, ...tc.querySelectorAll("[id]"), ...nc.querySelectorAll("[id]")].forEach(el => el.removeAttribute("id"));
+      sh.append(tc, nc);
+      document.body.appendChild(sh);
+      tc.scrollTop = scroll;
+      shards.push(sh);
+    }
+    gate.style.visibility = "hidden";
+    const anims = shards.map((sh, i) => {
+      const dx = (Math.random() - .5) * 120, rot = (Math.random() - .5) * 16, delay = Math.random() * 700 + (i % 3) * 90;
+      return sh.animate([
+        { transform: "translate(0, 0)" },
+        { transform: `translate(${dx}px, 0)`, offset: .25 },
+        { transform: `translate(${-dx * .4}px, 3vh)`, offset: .4 },
+        { transform: `translate(${dx * .3}px, 115vh) rotate(${rot}deg)` },
+      ], { duration: 1100 + Math.random() * 500, delay, easing: "cubic-bezier(.55, 0, .8, .4)", fill: "forwards" }).finished;
+    });
+    glitch(6);
+    await Promise.all(anims).catch(() => {});
+    shards.forEach(s => s.remove());
+    if (finished) return;
+
+    // the site settles: raw text, then paper, then type, then colour
+    await sleep(350);
+    await glitch(2); root.classList.replace("s0", "s1"); theme("#fffdf8");
+    await sleep(550);
+    await glitch(2); root.classList.replace("s1", "s2");
+    await sleep(550);
+    await glitch(3); root.classList.remove("s2");
+    finish();
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    $$(".shard, .tear").forEach(el => el.remove());
+    root.classList.remove("locked", "s0", "s1", "s2", "glitch");
+    gate.classList.remove("shake");
+    outside.forEach(el => el.inert = false);
+    theme("#d9ecff");
+    try { sessionStorage.setItem("life-in", "1"); } catch (e) {}
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+    else $("#hero-h").focus({ preventScroll: true });
+  }
+
+  boot();
 })();

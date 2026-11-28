@@ -1,56 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="locked">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>William Cain, off the clock</title>
-  <meta name="description" content="One day in William Cain's life, 6am to midnight: NICA mountain bike races, music, plane spotting, the range, electronics, games, shows, and the pets who run the house.">
-  <meta name="theme-color" content="#ffd9c2">
+  <meta name="description" content="The personal side of William Cain: NICA mountain bike races, music, games, shows, the range, electronics, pets, and a camera roll.">
+  <meta name="theme-color" content="#0b0f14">
   <meta property="og:title" content="William Cain, off the clock">
-  <meta property="og:description" content="One day in my life, 6am to midnight.">
+  <meta property="og:description" content="Log in to see the personal side.">
   <meta property="og:image" content="https://life.williamcain.net/assets/og.jpg">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 
+  <!-- skip the login screen for people who already logged in this visit -->
+  <script>try { if (sessionStorage.getItem("life-in") === "1") document.documentElement.className = ""; } catch (e) {}</script>
+
+  <link rel="preload" href="assets/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/gochi-hand.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 
   <script src="js/data.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#day">Skip to the day</a>
 
-  <header class="top">
-    <a class="brand" href="https://williamcain.net" aria-label="williamcain.net, the main site">
-      <img src="assets/logo.svg" width="40" height="40" alt="">
-      <span>off the clock</span>
-    </a>
-    <button class="clock" id="clock" type="button" aria-haspopup="dialog" aria-controls="schedule">
-      <span class="clock-face" aria-hidden="true"><i class="hand-h"></i><i class="hand-m"></i></span>
-      <span class="clock-time" id="clockTime">5:45 am</span>
-      <span class="clock-label">schedule</span>
+  <!-- the login screen: a terminal, with the password on a sticky note -->
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="term" id="term">
+      <h1 class="sr" id="gateTitle">Log in to William's personal site</h1>
+      <div class="term-out" id="termOut" aria-live="polite"></div>
+      <form class="term-form" id="termForm" autocomplete="off" hidden>
+        <label class="term-line" for="termInput"><span id="termPrompt">life login:</span>
+          <input class="term-input" id="termInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </label>
+      </form>
+    </div>
+    <button class="note" id="note" type="button" aria-label="Sticky note with the login. Tap to fill it in.">
+      <span class="note-tape" aria-hidden="true"></span>
+      <span class="note-hand">don't forget!!</span>
+      <span class="note-row"><b>user</b> <span id="noteUser"></span></span>
+      <span class="note-row"><b>pass</b> <span id="notePass"></span></span>
+      <span class="note-small">(tap me to fill it in)</span>
     </button>
+    <button class="skip-intro" id="skipIntro" type="button">skip intro ↵</button>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top"><img src="assets/logo.svg" width="40" height="40" alt=""><span>off the clock</span></a>
+    <nav class="nav-links" id="navLinks" aria-label="Sections"></nav>
+    <a class="nav-main" href="https://williamcain.net">williamcain.net ↗</a>
   </header>
 
-  <main>
-    <section class="intro" id="top" aria-labelledby="intro-h"></section>
-    <ol class="day" id="day" aria-label="The day, hour by hour"></ol>
+  <main id="site">
+    <section class="hero" id="top" aria-labelledby="hero-h"></section>
+    <div id="sections"></div>
   </main>
 
-  <dialog class="schedule" id="schedule" aria-labelledby="schedule-h">
-    <div class="sched-paper">
-      <button class="sched-x" type="button" data-close aria-label="Close">✕</button>
-      <h2 id="schedule-h">Today's schedule</h2>
-      <ol class="sched-list" id="schedList"></ol>
-    </div>
-  </dialog>
+  <footer class="foot" id="foot"></footer>
 
   <dialog class="viewer" id="viewer" aria-label="Photo">
     <button class="viewer-x" type="button" data-close aria-label="Close photo">✕</button>
     <img id="viewerImg" alt="">
   </dialog>
 
-  <noscript><p class="nojs">This page builds itself with JavaScript. Turn it on to see the day.</p></noscript>
+  <noscript><style>.gate { display: none !important; } html.locked { overflow: auto; }</style></noscript>
 </body>
 </html>

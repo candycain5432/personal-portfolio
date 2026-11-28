@@ -2,25 +2,21 @@
 
 The personal side of William Cain, at [life.williamcain.net](https://life.williamcain.net).
 The professional one is [williamcain.net](https://williamcain.net), and this site uses the same
-look: the same colours, fonts, tape, polaroids and stickers.
+look: the same colours, fonts, tape and polaroids.
 
-## The idea
+## How it works
 
-The page is **one day, 6am to midnight**. Each hobby shows up at its time of day, the sky
-behind the page goes from sunrise to night as you scroll, and the clock in the corner keeps
-time. Tap the clock for "Today's schedule" to jump to any part of the day.
+1. **The login.** The page opens as an Arch Linux terminal with a login prompt. A sticky note
+   on the side has the username and password (tap the note and it types them in for you).
+   Esc or "skip intro" goes straight to the site.
+2. **Reality breaks.** After you log in, a loading bar runs, the terminal throws a
+   "segmentation fault", shakes, and falls apart in strips. The site underneath shows up as raw
+   terminal text, then glitches into paper, then real type, then full-colour photos.
+3. **The site.** Normal sections like the main site, mostly photos: Racing, Music, Games,
+   Shows, Range, Electronics, Pets, and a Camera roll.
 
-| Time | Moment | Try |
-|---|---|---|
-| 6:00 am | Wake-up crew (the pets) | |
-| 7:30 am | Load up: the car stereo plays the albums | ⏮ ⏯ ⏭ or tap a track |
-| 9:00 am | Race day: NICA plates from Strava | the Strava button |
-| 3:00 pm | Range day | tap a target to look closer |
-| 5:00 pm | Workbench | tap a part on the breadboard |
-| 7:00 pm | Squad up: games | |
-| 9:00 pm | One more episode: shows | turn the TV knob or tap a show |
-| 11:00 pm | Still up: the Kali quote and stickers | tap a sticker to flip it |
-| 12:00 am | Lights out | |
+Once you've logged in, the intro is skipped for the rest of that visit. The footer has a
+"log out" button to watch it again. With reduced motion turned on, the breakdown is skipped.
 
 Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub Pages.
 
@@ -28,19 +24,19 @@ Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub P
 
 Everything is in **`js/data.js`**. Straight quotes are fine there.
 
-- `day` is the list of moments. Each has a `time` (24-hour, `"HH:MM"`), an `id` for links,
-  a `title`, a handwritten `note`, and a `kind` that picks the card. Change the times and the
-  sky and clock follow.
+- `login`: the username and password (the sticky note shows whatever you put here).
+- `hero`: the intro text and the three photos at the top.
+- `sections`: one entry per section, in order. Each has an `id` (used in links), a `nav`
+  label, a `title`, a handwritten `note`, and a `kind` that picks the layout.
 - Anything with `soon: true` shows a small "filling this in soon" tag. Fill in the real
   details, then delete that line.
-- **Music** (the 7:30 car stereo): `album`, `artist` and a `note` for each record.
-- **Races:** Strava numbers per race. Add `start`, `place` and `field` to show the "+places"
-  pill, like Browns Creek.
+- **Music:** add a `cover` image to a record to replace the plain sleeve.
+- **Shows:** add a `poster` image to replace the blank poster.
+- **Racing:** Strava numbers per race. Add `start`, `place` and `field` for the
+  "82nd → 31st" tag, like Browns Creek.
 - **Range:** `holes` are `[x, y]` spots on the target, in rings from the centre.
-- **Workbench:** each build has a `part` (radar, sensor, radio, or mystery) for the drawing,
-  and can have `photos`.
-- **Games**, **shows** and **pets** are lists you can add to.
-- **Stickers** (11pm): `front`, `back`, a pastel `color`, and an optional `href`.
+- **Photos** anywhere: `src` (shown), `full` (opens when clicked), `caption`, `alt`, and a
+  `shape` of `tall`, `wide` or `square`.
 
 ## Photos
 
@@ -57,10 +53,10 @@ Then point a `src` (and `full`) in `js/data.js` at the new files.
 ## Files
 
 ```
-index.html        # the page shell; the JS fills in the day
-css/styles.css    # everything, using williamcain.net's colours and fonts
+index.html        # the page shell: the terminal, the nav, and empty sections
+css/styles.css    # the terminal, the glitch stages, and the site (main site colours and fonts)
 js/data.js        # ← all the content
-js/main.js        # builds the day, moves the sky and clock, runs the interactive bits
+js/main.js        # builds the sections, runs the login and the breakdown
 assets/fonts/     # Mona Sans, Source Serif 4, Gochi Hand, B612 Mono (SIL Open Font License)
 assets/img/       # photos (mostly the same ones as the main site)
 assets/logo.svg   # the WC logo from the main site
