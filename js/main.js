@@ -180,7 +180,10 @@
      ========================================================================= */
   const root = document.documentElement, gate = $("#gate");
   const L = D.login;
-  const outside = [$("#site"), $("#nav"), $("#foot")];
+  const outside = [$("#site"), $("#nav"), $("#foot"), $("#table")].filter(Boolean);
+  // classified.html: a fancier terminal that decrypts the case files instead of loading the site
+  const CLASSIFIED = document.body.dataset.mode === "classified";
+  const landTheme = CLASSIFIED ? "#1d2023" : "#d9ecff";
   const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
 
   $("#logout").addEventListener("click", () => {
@@ -189,7 +192,7 @@
     location.reload();
   });
 
-  if (!root.classList.contains("locked")) { theme("#d9ecff"); return; }   // already logged in this visit
+  if (!root.classList.contains("locked")) { theme(landTheme); return; }   // already logged in this visit
 
   outside.forEach(el => el.inert = true);
   $("#noteUser").textContent = L.user;
@@ -204,7 +207,38 @@
     for (let i = 1; i <= text.length; i++) { p.innerHTML = prefix + esc(text.slice(0, i)); await sleep(speed * fast); }
   }
 
+  // the big banner at the top of the classified terminal (plain ASCII, so any font lines it up)
+  const BANNER = [
+    " __        __   ____ ",
+    " \\ \\      / /  / ___|",
+    "  \\ \\ /\\ / /  | |    ",
+    "   \\ V  V /   | |___ ",
+    "    \\_/\\_/     \\____|",
+  ];
+  const art = (rows, cls = "") => { const pre = document.createElement("pre"); pre.className = "ascii " + cls; pre.textContent = rows.join("\n"); out.appendChild(pre); $("#term").scrollTop = 1e6; return pre; };
+
+  async function bootClassified() {
+    art(BANNER, "banner");
+    line(`<span class="dim">off-the-clock OS 26.5 · build ${esc(D.me.plate)} · node life.williamcain.net</span>`);
+    line("");
+    const svc = [
+      ["0.412", "Started", "Journal Service"], ["0.603", "Mounted", `/home/${L.user}`], ["0.771", "Started", "Red Bull Daemon"],
+      ["0.902", "Started", "Strava Sync"], ["1.118", "Mounted", "/srv/classified (encrypted)"], ["1.240", "Started", "Redaction Service"],
+      ["1.377", "Reached target", "Off The Clock"],
+    ];
+    for (const [ts, verb, what] of svc) {
+      line(`<span class="dim">[${ts.padStart(8)}]</span> [  <span class="ok">OK</span>  ] ${verb} <span class="bold">${esc(what)}</span>.`);
+      await sleep(95 * fast);
+    }
+    line("");
+    line(`Arch Linux 6.12.1-arch1-1 (tty1)  <span class="dim">·</span>  <span class="red">this system holds classified files</span>`);
+    line("");
+    form.hidden = false;
+    input.focus({ preventScroll: true });
+  }
+
   async function boot() {
+    if (CLASSIFIED) return bootClassified();
     const lines = [
       `<span class="dim">:: running early hook [udev]</span>`,
       `[  <span class="ok">OK</span>  ] Started <span class="bold">Journal Service</span>.`,
@@ -270,12 +304,74 @@
   $("#skipIntro").addEventListener("click", () => finish());
   addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("locked")) finish(); });
 
+  // after logging in to the classified terminal: a system readout, then decrypting the files
+  async function enterClassified(ps1) {
+    const cmd = line();
+    await typeInto(cmd, "fastfetch", ps1, 55);
+    await sleep(250 * fast);
+    // [label, value]; values are plain text except where noted
+    const info = [
+      ["OS", "Arch Linux x86_64 (btw)"], ["Host", "life.williamcain.net"], ["Kernel", "6.12.1-arch1-1"],
+      ["Packages", `${D.me.plate} (pacman)`], ["Shell", "zsh 5.9"], ["Bike", `plate #${D.me.plate}, JV2`],
+      ["Fuel", "Red Bull (can #3)"], ["Crew", "1 cat, 1 dog"],
+    ];
+    const neo = document.createElement("div");
+    neo.className = "neo";
+    neo.innerHTML = `<pre class="ascii neo-art">${esc(BANNER.join("\n"))}</pre>
+      <div class="neo-info">
+        <p><span class="ok bold">${esc(L.user)}@${esc(L.host)}</span></p>
+        <p class="dim">-------------</p>
+        ${info.map(([k, v]) => `<p><span class="blue bold">${esc(k)}</span>: ${esc(v)}</p>`).join("")}
+        <p><span class="blue bold">Clearance</span>: <span class="red">none (yet)</span></p>
+        <p class="swatch"><i></i><i></i><i></i><i></i><i></i><i></i></p>
+      </div>`;
+    out.appendChild(neo); $("#term").scrollTop = 1e6;
+    await sleep(900 * fast);
+
+    const cmd2 = line();
+    await typeInto(cmd2, "sudo decrypt --clearance=top-secret ~/classified/", ps1, 38);
+    await sleep(300 * fast);
+    line(`[sudo] password for ${esc(L.user)}: `);
+    await sleep(500 * fast);
+    line(`<span class="dim">found ${D.sections.length + 1} files. decrypting...</span>`);
+    const files = ["front-page"].concat(D.sections.map(s => s.id));
+    for (let i = 0; i < files.length; i++) {
+      const row = line(), name = `${files[i]}.dossier`.padEnd(18);
+      for (let k = 0; k <= 10; k += 2) {
+        row.innerHTML = `  <span class="dim fileno">file ${esc(D.me.plate)}-${String(i + 1).padStart(2, "0")}  </span>${esc(name)} <span class="bar-line">[${"#".repeat(k)}${"·".repeat(10 - k)}]</span>${k === 10 ? ` <span class="ok">ok</span>` : ""}`;
+        await sleep(28 * fast);
+      }
+    }
+    await sleep(250 * fast);
+    const ok = document.createElement("div");
+    ok.className = "access";
+    ok.innerHTML = "ACCESS GRANTED<small>clearance: top secret</small>";
+    out.appendChild(ok); $("#term").scrollTop = 1e6;
+    await sleep(1300 * fast);
+    line("");
+    const warn = line();
+    for (const pct of [64, 31, 12, 4, 0]) {
+      warn.innerHTML = `<span class="red">WARNING: reality integrity ${pct}%</span>`;
+      await sleep(170 * fast);
+    }
+    line(`<span class="red">reality.sys: the files are leaking out of the terminal</span>`);
+    await sleep(250 * fast);
+  }
+
   async function enter() {
     const when = new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
     line(""); line(`Last login: ${esc(when)} on tty1`);
     const cmd = line();
     const ps1 = `[<span class="ok">${esc(L.user)}@${esc(L.host)}</span> <span class="blue">~</span>]$ `;
     await sleep(400 * fast);
+    if (CLASSIFIED) {
+      cmd.remove();
+      await enterClassified(ps1);
+      if (REDUCED) return finish();
+      gate.classList.add("shake");
+      await sleep(700);
+      return shatter();
+    }
     await typeInto(cmd, "startx --reality", ps1, 55);
     await sleep(350 * fast);
 
@@ -352,7 +448,7 @@
 
     // the site settles: raw text, then paper, then type, then colour
     await sleep(350);
-    await glitch(2); root.classList.replace("s0", "s1"); theme("#fffdf8");
+    await glitch(2); root.classList.replace("s0", "s1"); theme(CLASSIFIED ? "#1d2023" : "#fffdf8");
     await sleep(550);
     await glitch(2); root.classList.replace("s1", "s2");
     await sleep(550);
@@ -367,11 +463,11 @@
     root.classList.remove("locked", "s0", "s1", "s2", "glitch");
     gate.classList.remove("shake");
     outside.forEach(el => el.inert = false);
-    theme("#d9ecff");
+    theme(landTheme);
     try { sessionStorage.setItem("life-in", "1"); } catch (e) {}
     const target = location.hash && document.getElementById(location.hash.slice(1));
-    if (target) target.scrollIntoView();
-    else $("#hero-h").focus({ preventScroll: true });
+    if (target && !CLASSIFIED) target.scrollIntoView();
+    else ($("#table h1") || $("#hero-h")).focus({ preventScroll: true });
   }
 
   boot();

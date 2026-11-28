@@ -19,8 +19,12 @@
   const controls = [$(".vf-bar", vf), $("#vfClose")];
   const theme = c => $('meta[name="theme-color"]').setAttribute("content", c);
   const tilts = [-2.5, 1.8, -1.2, 2.2, -1.8, 1.4, -2, 2.6, -1];
+  // classified.html dresses the photos up as case files
+  const FILES = document.body.dataset.mode === "classified";
+  const tableTheme = FILES ? "#1d2023" : "#d9ecff";
+  const fileNo = i => `${D.me.plate}-${String(i + 1).padStart(2, "0")}`;
 
-  $("#tableName").textContent = D.me.first + ",";
+  if ($("#tableName")) $("#tableName").textContent = D.me.first + ",";
 
   // the photos: the front page, then every section
   const shots = [{ id: "top", label: "the front page", el: $("#top") }]
@@ -92,7 +96,9 @@
   const list = $("#snaps");
   list.innerHTML = shots.map((s, i) => `
     <li><button class="snap" type="button" data-i="${i}" style="--tilt:${tilts[i % tilts.length]}deg" aria-label="Photo of ${s.label}">
-      <span class="snap-frame"></span><span class="snap-cap">${s.label}</span>
+      <span class="snap-no">File ${fileNo(i)}</span>
+      <span class="snap-frame"></span><span class="snap-cap">${FILES ? "Subject: " : ""}${s.label}</span>
+      <span class="snap-stamp" aria-hidden="true">${["Top secret", "Classified", "Eyes only"][i % 3]}</span>
     </button></li>`).join("");
   let fits = [];
   function develop() { fits = $$(".snap-frame", list).map((box, i) => photograph(box, targetY(shots[i]))); }
@@ -113,7 +119,7 @@
     cur = (i + shots.length) % shots.length;
     curY = y;
     photograph(frame, y ?? targetY(shots[cur]), viewerWidth());
-    $("#vfCaption").textContent = shots[cur].label;
+    $("#vfCaption").textContent = FILES ? `Exhibit ${fileNo(cur)} · ${shots[cur].label}` : shots[cur].label;
   }
   function open(i, from) {
     opener = from || null;
@@ -125,7 +131,7 @@
   }
   function close() {
     vf.hidden = true;
-    theme("#d9ecff");
+    theme(tableTheme);
     const btn = opener || list.querySelector(`.snap[data-i="${cur}"]`);
     if (btn) btn.focus({ preventScroll: true });
   }
@@ -229,7 +235,7 @@
   if (out) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = "back to the photos";
+    b.textContent = FILES ? "back to the files" : "back to the photos";
     b.addEventListener("click", toTable);
     out.replaceWith(b);
   }
