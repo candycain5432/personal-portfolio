@@ -18,6 +18,22 @@ look: the same colours, fonts, tape and polaroids.
 Once you've logged in, the intro is skipped for the rest of that visit. The footer has a
 "log out" button to watch it again. With reduced motion turned on, the breakdown is skipped.
 
+### The other version: bend reality (`bend.html`)
+
+A second front door to the same site, kept next to the terminal one to compare:
+
+- You land on a table of polaroids. Each one is a live photo of a part of the site (the front
+  page, racing, music, games, shows, the range, electronics, pets, the camera roll).
+- Open one and it shows up like the photo viewer on the main site, with arrows and a caption,
+  plus a **Bend reality** button.
+- Press it and the photo grows until it becomes the real page, scrolled to that exact spot,
+  while the table folds away behind it. Scroll and click around as normal.
+- "Back to the photos" (bottom of the screen, or in the footer) returns to the table.
+
+The photos are made from the real page as it loads, so they always match `js/data.js`.
+To make this version the main one, rename `bend.html` to `index.html` (and the current
+`index.html` to something else).
+
 Plain HTML, CSS and JavaScript. No build step, so it runs straight from GitHub Pages.
 
 ## Editing
@@ -53,10 +69,13 @@ Then point a `src` (and `full`) in `js/data.js` at the new files.
 ## Files
 
 ```
-index.html        # the page shell: the terminal, the nav, and empty sections
+index.html        # the terminal version: the login, the nav, and empty sections
+bend.html         # the bend-reality version (same content)
 css/styles.css    # the terminal, the glitch stages, and the site (main site colours and fonts)
+css/bend.css      # the photo table, the viewer, and the bend
 js/data.js        # ← all the content
 js/main.js        # builds the sections, runs the login and the breakdown
+js/bend.js        # the photo table and bending into the site
 assets/fonts/     # Mona Sans, Source Serif 4, Gochi Hand, B612 Mono (SIL Open Font License)
 assets/img/       # photos (mostly the same ones as the main site)
 assets/logo.svg   # the WC logo from the main site

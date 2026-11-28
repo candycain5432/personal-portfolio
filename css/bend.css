@@ -1,0 +1,75 @@
+/* ============================================================================
+   bend.css: the "bend reality" version (bend.html).
+   A table of photos of the site; open one, bend reality, and step into it.
+   Builds on styles.css.
+   ========================================================================== */
+
+html.on-table { overflow: hidden; }
+html.on-table .reality { visibility: hidden; }
+
+/* ---------- the table of photos ---------- */
+.table {
+  position: fixed; inset: 0; z-index: 60; overflow: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, #d9ecff 0, #eef6ff 600px, #fffaf3 1300px, #fff2e8 100%);
+}
+html:not(.on-table) .table { display: none; }
+.table-in { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter) 90px; }
+.table-head { display: flex; align-items: center; padding: 14px 0; }
+.table .hello { margin-top: clamp(30px, 6vw, 70px); }
+.table-title { margin-top: 8px; font: 800 clamp(3rem, 7vw, 6.2rem)/.92 var(--mona); font-stretch: 110%; letter-spacing: -.04em; }
+.table-title span { display: block; color: var(--orange); }
+.table-sub { margin-top: 18px; max-width: 46ch; font-size: clamp(1.05rem, 1.5vw, 1.25rem); color: var(--ink-2); }
+.table-sub b { font-weight: 700; color: var(--ink); background: linear-gradient(transparent 60%, rgb(255 201 40 / .6) 0); }
+
+.snaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(30px, 4vw, 56px) clamp(22px, 3vw, 44px); margin-top: clamp(44px, 6vw, 70px); }
+.snap {
+  position: relative; display: block; width: 100%; padding: 10px 10px 0; border: 0; background: #fff; cursor: zoom-in; text-align: center;
+  rotate: var(--tilt, -2deg); box-shadow: 0 2px 0 rgb(0 0 0 / .05), 0 20px 38px rgb(21 32 43 / .2);
+  transition: rotate .4s var(--pop), scale .4s var(--pop), box-shadow .3s;
+}
+.snap::before { content: ""; position: absolute; left: 50%; top: -12px; z-index: 2; width: 84px; height: 24px; margin-left: -42px; background: rgb(255 201 40 / .72); rotate: calc(var(--tilt, -2deg) * -2); }
+.snap-cap { display: block; padding: 9px 4px 13px; font: 400 1.35rem/1.1 var(--hand); }
+@media (hover: hover) { .snap:hover { rotate: 0deg; scale: 1.035; box-shadow: 0 2px 0 rgb(0 0 0 / .05), 0 28px 50px rgb(21 32 43 / .28); } }
+@media (max-width: 860px) { .snaps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 18px; } .snap-cap { font-size: 1.1rem; } }
+
+/* a live, shrunken copy of a part of the site inside a photo */
+.shot { position: relative; display: block; overflow: hidden; background: #fffaf3; }
+.shot-live { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden; }
+.shot-live .nav { position: relative; }
+.shot-live .sec, .shot-live .hero { scroll-margin: 0; }
+.shot-live img { content-visibility: auto; }
+
+/* ---------- the photo viewer, like the main site's, with "bend reality" ---------- */
+.vf { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; align-content: center; gap: 22px; padding: 20px; background: rgb(10 14 20 / .88); }
+.vf[hidden] { display: none; }
+.vf-photo { padding: 12px 12px 0; background: #fff; rotate: -1deg; box-shadow: 0 30px 70px rgb(0 0 0 / .5); }
+.vf-frame { display: block; }
+.vf-photo figcaption { padding: 10px 4px 14px; text-align: center; font: 400 1.6rem/1.1 var(--hand); color: var(--ink); }
+.vf-bar { display: flex; align-items: center; gap: 14px; }
+.vf-arrow { width: 48px; height: 48px; border: 2px solid rgb(255 253 248 / .5); border-radius: 50%; background: transparent; color: var(--paper); cursor: pointer; font-size: 1.2rem; }
+@media (hover: hover) { .vf-arrow:hover { border-color: var(--paper); } }
+.vf-bend {
+  display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--orange); color: var(--ink); cursor: pointer; font: 800 1.05rem/1 var(--mona); letter-spacing: .01em;
+  box-shadow: 0 0 0 0 rgb(255 90 31 / .6);
+}
+@media (prefers-reduced-motion: no-preference) { .vf-bend { animation: glow 2.2s ease-in-out infinite; } }
+@keyframes glow { 50% { box-shadow: 0 0 0 10px rgb(255 90 31 / 0); } }
+@media (hover: hover) { .vf-bend:hover { background: var(--yellow); } }
+.vf-x { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); cursor: pointer; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .vf:not([hidden]) .vf-photo { animation: vf-in .35s var(--pop); } }
+@keyframes vf-in { from { scale: .85; opacity: 0; } }
+
+/* ---------- bending ---------- */
+.flyer { position: fixed; z-index: 90; overflow: hidden; transform-origin: 0 0; box-shadow: 0 0 0 2px #fff, 0 0 60px 10px rgb(255 255 255 / .55); will-change: transform; }
+.flash { position: fixed; inset: 0; z-index: 91; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / .9), rgb(255 255 255 / 0) 60%); opacity: 0; }
+
+/* ---------- back to the photos ---------- */
+.back {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 50; translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--ink); color: var(--paper); cursor: pointer; font: 700 .9375rem/1 var(--mona); box-shadow: 0 10px 26px rgb(21 32 43 / .35);
+}
+.back svg { width: 20px; height: 20px; }
+@media (hover: hover) { .back:hover { background: var(--orange); color: var(--ink); } }
+html.on-table .back { display: none; }
