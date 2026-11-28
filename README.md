@@ -12,11 +12,9 @@ time. Tap the clock for "Today's schedule" to jump to any part of the day.
 
 | Time | Moment | Try |
 |---|---|---|
-| 6:00 am | Wake-up crew (the pets, Red Bull #1) | |
+| 6:00 am | Wake-up crew (the pets) | |
 | 7:30 am | Load up: the car stereo plays the albums | ⏮ ⏯ ⏭ or tap a track |
 | 9:00 am | Race day: NICA plates from Strava | the Strava button |
-| 11:30 am | Refuel | |
-| 1:00 pm | Plane spotting | |
 | 3:00 pm | Range day | tap a target to look closer |
 | 5:00 pm | Workbench | tap a part on the breadboard |
 | 7:00 pm | Squad up: games | |

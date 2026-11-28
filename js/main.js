@@ -52,13 +52,10 @@
             <p class="hand">${t(p.role)}</p>
           </div>
         </div>`).join("")}
-      ${m.fuel ? `<div class="fuel">${pol(m.fuel)}<p class="fuel-note">← breakfast of champions</p></div>` : ""}
     </div>`;
 
   R.stereo = m => `
     <div class="stereo">
-      ${pol(m.photo)}
-      <div class="stereo-right">
         <div class="hu" data-stereo>
           <span class="hu-brand">PIONEER</span>
           <div class="hu-screen" aria-live="polite">
@@ -75,71 +72,33 @@
         <ol class="tracklist card">
           ${m.records.map((r, i) => `<li><button type="button" data-i="${i}"><span class="n">${pad(i + 1)}</span><b>${t(r.album)}</b><span class="by">${t(r.artist)}${r.note ? ` · ${t(r.note)}` : ""} ${soon(r, "soon")}</span></button></li>`).join("")}
         </ol>
-      </div>
     </div>`;
 
   R.race = m => {
     const rs = m.races, miles = rs.reduce((a, r) => a + r.mi, 0), feet = rs.reduce((a, r) => a + r.ft, 0);
-    const top = Math.max(...rs.map(r => r.top));
     const best = rs.filter(r => r.start && r.place).map(r => r.start - r.place).sort((a, b) => b - a)[0];
     const ord = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
     const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-
-    const VW = 1000, VH = 150, maxFt = Math.max(...rs.map(r => r.ft));
-    let x0 = 0;
-    const segs = rs.map(r => {
-      const w = r.mi / miles * VW, rand = rng(hash(r.name)), pts = [], steps = Math.max(8, Math.round(w / 14));
-      for (let k = 0; k <= steps; k++) {
-        const f = k / steps, hump = Math.sin(Math.PI * f) ** .8;
-        pts.push([x0 + f * w, VH - 16 - (r.ft / maxFt) * (VH - 36) * (.35 + .65 * hump) * (.75 + rand() * .5)]);
-      }
-      const s = { r, x: x0, w, pts }; x0 += w; return s;
-    });
-    const line = segs.flatMap(s => s.pts).map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-
     return `
-    <ul class="facts">
-      <li><b>${rs.length}</b><span>races, ${esc(m.season)}</span></li>
-      <li><b>${miles.toFixed(1)}</b><span>miles raced</span></li>
-      <li><b>${feet.toLocaleString()}</b><span>feet climbed</span></li>
-      <li><b>${top.toFixed(1)}</b><span>mph top speed</span></li>
-      ${best ? `<li class="hot"><b>+${best}</b><span>riders passed, one race</span></li>` : ""}
-    </ul>
+    <p class="race-sum">${rs.length} races · ${miles.toFixed(1)} miles · ${feet.toLocaleString()} ft climbed${best ? ` · <b>passed ${best} riders</b> in one race` : ""}</p>
     <ol class="plates" aria-label="Races">
       ${rs.map((r, i) => `
-        <li class="plate${r.champs ? " champs" : ""}" style="--tilt:${[-2.5, 1.8, -1.2, 2.4, -1.6][i % 5]}deg">
+        <li class="plate${r.champs ? " champs" : ""}" style="--tilt:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">
           <div class="plate-card">
-            <p class="plate-race"><small>${r.champs ? "Championship" : `Race ${i + 1}`}</small><b>${t(r.champs ? r.where.split(",")[0] : r.name)}</b></p>
+            <p class="plate-race">${t(r.champs ? "Championship" : r.name)}</p>
             <p class="plate-no">${esc(D.me.plate)}</p>
-            <p class="plate-meta">${esc(day(r.date))} · ${t(r.where)}</p>
-            <dl class="plate-stats">
-              <div><dt>mi</dt><dd>${r.mi.toFixed(1)}</dd></div>
-              <div><dt>ft</dt><dd>${r.ft}</dd></div>
-              <div><dt>mph</dt><dd>${r.top.toFixed(1)}</dd></div>
-            </dl>
-            ${r.place ? `<p class="plate-stamp" aria-label="Started ${ord(r.start)}, finished ${ord(r.place)} of ${r.field}">${ord(r.start)} → ${ord(r.place)}<b>+${r.start - r.place}</b></p>` : ""}
-            ${r.prs ? `<p class="plate-pr">${r.prs} PRs</p>` : ""}
+            <p class="plate-meta">${esc(day(r.date))} · ${r.mi.toFixed(1)} mi</p>
+            ${r.place ? `<p class="plate-stamp" title="Started ${ord(r.start)}, finished ${ord(r.place)} of ${r.field}">${ord(r.start)} → ${ord(r.place)} <b>+${r.start - r.place}</b></p>` : r.prs ? `<p class="plate-pr">${r.prs} PRs</p>` : ""}
           </div>
-          ${r.laps || r.results ? `<p class="plate-extra">${r.laps ? `laps ${r.laps.map(esc).join(" / ")}` : ""}${r.results ? `<br><a href="${esc(r.results)}" target="_blank" rel="noopener">full results ↗</a>` : ""}</p>` : ""}
         </li>`).join("")}
     </ol>
-    <figure class="elev card">
-      <svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="none" aria-hidden="true">
-        ${segs.slice(1).map(s => `<line x1="${s.x}" y1="6" x2="${s.x}" y2="${VH - 16}" class="elev-gap"/>`).join("")}
-        <path d="${line} L${VW} ${VH - 16} L0 ${VH - 16} Z" class="elev-area"/>
-        <path d="${line}" class="elev-line" pathLength="1"/>
-      </svg>
-      <ol class="elev-labels">${segs.map(s => `<li style="width:${(s.w / VW * 100).toFixed(2)}%">${t(s.r.champs ? "Champs" : s.r.name)}</li>`).join("")}</ol>
-      <figcaption>The ${esc(m.season)} season end to end: ${miles.toFixed(1)} miles, ${feet.toLocaleString()} feet of climbing. Numbers from Strava.</figcaption>
-    </figure>
     <div class="race-photos">${m.photos.map(p => pol(p)).join("")}</div>
-    <div class="strava-row">
+    <p class="strava-row">
       <a class="btn btn-orange" href="${esc(D.me.strava)}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 17.9 13.3 13.8h-3.1L15.4 24l5.1-10.2h-3.1M10.4 0 3.5 13.8h4.1l2.8-5.5 2.8 5.5h4.1"/></svg>
         Follow me on Strava <span aria-hidden="true">↗</span>
       </a>
-      <p class="hand">every ride goes up there ↗</p>
-    </div>`;
+    </p>`;
   };
 
   R.snap = m => `
@@ -269,9 +228,43 @@
       <p class="end-small">© ${new Date().getFullYear()} ${t(D.me.name)} · the professional side lives at <a href="${esc(D.me.main)}">williamcain.net</a></p>
     </div>`;
 
+  /* ---------------- sky colours for each time of day ---------------- */
+  // [minute of the day, top colour, bottom colour]
+  const SKY = [
+    [330, "#c9b6e4", "#ffd2bd"],
+    [360, "#ffc7b0", "#ffe7cf"],
+    [450, "#b9dcff", "#ffeedd"],
+    [540, "#9fd0ff", "#e4f2ff"],
+    [720, "#7fbcff", "#d8ecff"],
+    [900, "#8cc4ff", "#ffefd6"],
+    [1020, "#ffbf7a", "#ffe6b3"],
+    [1140, "#d27a8e", "#ffad7a"],
+    [1260, "#2d3170", "#7d5394"],
+    [1380, "#131a3c", "#283364"],
+    [1440, "#0b1026", "#1b2249"],
+  ];
+  const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+  const mix = (a, b, f) => { const A = hex(a), B = hex(b); return "#" + A.map((v, k) => Math.round(v + (B[k] - v) * f).toString(16).padStart(2, "0")).join(""); };
+  const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  function skyAt(min) {
+    if (min <= SKY[0][0]) return [SKY[0][1], SKY[0][2]];
+    for (let k = 1; k < SKY.length; k++) {
+      if (min <= SKY[k][0]) {
+        const [a, at, ab] = SKY[k - 1], [b, bt, bb] = SKY[k], f = (min - a) / (b - a);
+        return [mix(at, bt, f), mix(ab, bb, f)];
+      }
+    }
+    return [SKY.at(-1)[1], SKY.at(-1)[2]];
+  }
+
+  // the sky colour at a given minute, a little toward the horizon
+  const skyCol = min => { const [a, b] = skyAt(min); return mix(a, b, .35); };
+
   /* ---------------- build the page ---------------- */
   const I = D.intro;
-  $("#top").innerHTML = `
+  const intro = $("#top");
+  intro.style.setProperty("--band", `linear-gradient(${skyCol(330)}, ${skyCol(360)})`);
+  intro.innerHTML = `<div class="intro-in">
     <p class="hello">${t(I.hello)}</p>
     <h1 id="intro-h"><span>${t(D.me.first)},</span> off the clock</h1>
     <p class="intro-sub">${t(I.sub)} <b>6am → midnight</b></p>
@@ -289,18 +282,22 @@
         <path d="M18 24 l-10 -8 M182 24 l10 -8 M10 52 l-10 0 M190 52 l10 0" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round"/>
       </svg>
     </div>
-    <a class="start" href="#${esc(D.day[0].id)}">↓ start the day</a>`;
+    <a class="start" href="#${esc(D.day[0].id)}">↓ start the day</a></div>`;
 
   const dayEl = $("#day");
-  dayEl.innerHTML = D.day.map(m => {
-    const [hm, ap] = fmt(toMin(m.time), true);
-    const night = toMin(m.time) >= 1200 || toMin(m.time) < 360;
+  dayEl.innerHTML = D.day.map((m, i) => {
+    const a = toMin(m.time), b = D.day[i + 1] ? toMin(D.day[i + 1].time) : a + 30;
+    const [hm, ap] = fmt(a, true);
+    const ca = skyCol(a), cb = skyCol(b);
+    const dark = lum(mix(ca, cb, .2)) < .2;
     return `
-    <li class="moment m-${esc(m.kind)}" id="${esc(m.id)}" data-min="${toMin(m.time)}">
-      <div class="m-time"><p class="m-clock"><span>${toMin(m.time) >= 1440 ? "12:00" : hm}</span><small>${toMin(m.time) >= 1440 ? "midnight" : ap}</small></p><span class="m-icon" aria-hidden="true">${night ? "☾" : "☀"}</span></div>
-      <div class="m-body">
-        <header class="m-head"><h2>${t(m.title)}</h2>${m.note ? `<p class="m-note">${t(m.note)}</p>` : ""}</header>
-        ${(R[m.kind] || (() => ""))(m)}
+    <li class="moment m-${esc(m.kind)}${dark ? " dark" : ""}" id="${esc(m.id)}" data-min="${a}" style="--band:linear-gradient(${ca}, ${cb})">
+      <div class="m-wrap">
+        <div class="m-time"><p class="m-clock"><span>${a >= 1440 ? "12:00" : hm}</span><small>${a >= 1440 ? "midnight" : ap}</small></p></div>
+        <div class="m-body">
+          <header class="m-head"><h2>${t(m.title)}</h2>${m.note ? `<p class="m-note">${t(m.note)}</p>` : ""}</header>
+          ${(R[m.kind] || (() => ""))(m)}
+        </div>
       </div>
     </li>`;
   }).join("");
@@ -332,9 +329,6 @@
     setInterval(() => { if (playing && !document.hidden) { sec++; tick(); } }, 1000);
     show(0); setPlay(playing);
   });
-
-  // elevation line draws itself
-  $$(".elev").forEach(el => onView(el, () => el.classList.add("drawn")));
 
   // range targets: tap to look closer
   $$(".tgt-paper").forEach(b => b.addEventListener("click", () => {
@@ -398,36 +392,7 @@
     back.addEventListener("click", () => flip(false));
   });
 
-  /* ---------------- the sky and the clock follow the time ---------------- */
-  // [minute of the day, top colour, bottom colour]
-  const SKY = [
-    [330, "#c9b6e4", "#ffd2bd"],
-    [360, "#ffc7b0", "#ffe7cf"],
-    [450, "#b9dcff", "#ffeedd"],
-    [540, "#9fd0ff", "#e4f2ff"],
-    [720, "#7fbcff", "#d8ecff"],
-    [900, "#8cc4ff", "#ffefd6"],
-    [1020, "#ffbf7a", "#ffe6b3"],
-    [1140, "#d27a8e", "#ffad7a"],
-    [1260, "#2d3170", "#7d5394"],
-    [1380, "#131a3c", "#283364"],
-    [1440, "#0b1026", "#1b2249"],
-  ];
-  const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
-  const mix = (a, b, f) => { const A = hex(a), B = hex(b); return "#" + A.map((v, k) => Math.round(v + (B[k] - v) * f).toString(16).padStart(2, "0")).join(""); };
-  const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-  function skyAt(min) {
-    if (min <= SKY[0][0]) return [SKY[0][1], SKY[0][2]];
-    for (let k = 1; k < SKY.length; k++) {
-      if (min <= SKY[k][0]) {
-        const [a, at, ab] = SKY[k - 1], [b, bt, bb] = SKY[k], f = (min - a) / (b - a);
-        return [mix(at, bt, f), mix(ab, bb, f)];
-      }
-    }
-    return [SKY.at(-1)[1], SKY.at(-1)[2]];
-  }
-
-  const root = document.documentElement, orb = $(".orb"), clockTime = $("#clockTime"), clockBtn = $("#clock");
+  const root = document.documentElement, clockTime = $("#clockTime"), clockBtn = $("#clock");
   const moments = $$(".moment");
   const marks = () => [{ y: 0, min: 345 }, ...moments.map(el => ({ y: el.getBoundingClientRect().top + scrollY, min: +el.dataset.min }))];
   let M = marks(), lastShown = "", cur = 0;
@@ -449,26 +414,14 @@
   function update() {
     ticking = false;
     const min = timeNow();
-    const [top, bot] = skyAt(min);
-    root.style.setProperty("--sky-top", top);
-    root.style.setProperty("--sky-bot", bot);
-    const dark = lum(mix(top, bot, .5)) < .28;
-    root.toggleAttribute("data-dark", dark);
-    root.style.setProperty("--star", Math.max(0, Math.min(1, (min - 1200) / 140)).toFixed(2));
-    // sun from 6am to 7:30pm, moon after that
-    const sunF = (min - 360) / (1170 - 360), moonF = (min - 1170) / (1440 - 1170);
-    const f = min < 1170 ? sunF : moonF;
-    root.style.setProperty("--sun", min < 1170 ? Math.max(0, Math.min(1, (min - 345) / 40)).toFixed(2) : 0);   // rises just after 6
-    root.style.setProperty("--moon", min < 1170 ? 0 : 1);
-    orb.style.setProperty("--orb-x", (12 + Math.max(0, Math.min(1, f)) * 76) + "%");
-    orb.style.setProperty("--orb-y", (62 - Math.sin(Math.PI * Math.max(0, Math.min(1, f))) * 44) + "%");
     // the clock
     const shown = min >= 1440 ? "12:00 am" : fmt(Math.round(min / 5) * 5);
     if (shown !== lastShown) { clockTime.textContent = shown; lastShown = shown; }
     clockBtn.style.setProperty("--hh", ((min / 60) % 12) * 30 + "deg");
     clockBtn.style.setProperty("--mh", (min % 60) * 6 + "deg");
-    $('meta[name="theme-color"]').setAttribute("content", top);
+    $('meta[name="theme-color"]').setAttribute("content", skyCol(min));
     cur = moments.findLastIndex(el => +el.dataset.min <= min + .5);
+    root.toggleAttribute("data-dark", cur >= 0 && moments[cur].classList.contains("dark"));
   }
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", () => { M = marks(); update(); });

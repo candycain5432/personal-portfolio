@@ -47,16 +47,12 @@ window.LIFE = {
           src: "assets/img/puppy.webp", full: "assets/img/puppy-full.webp",
           alt: "William holding a tiny black and white puppy", soon: true },
       ],
-      fuel: { src: "assets/img/red-bull.webp", full: "assets/img/red-bull-full.webp", caption: "Red Bull #1",
-        alt: "William and a friend taking a selfie, each holding up a can of Red Bull" },
     },
 
     {
       time: "07:30", id: "drive", kind: "stereo",
       title: "Load up, turn it up",
-      note: "bikes on the rack, music on the Pioneer I installed myself",
-      photo: { src: "assets/img/bike-rack.webp", full: "assets/img/bike-rack-full.webp", caption: "loaded up",
-        alt: "Mountain bikes on a rack on the back of a car in a parking lot" },
+      note: "music on the Pioneer I installed myself",
       // the car stereo plays these. note: a line about each one.
       records: [
         { artist: "Artist", album: "Album on repeat", note: "The one I'd save in a fire.", soon: true },
@@ -85,30 +81,10 @@ window.LIFE = {
       photos: [
         { src: "assets/img/mtb-race.webp", caption: "race day, #864", alt: "William racing his mountain bike past the course tape, plate on the bars" },
         { src: "assets/img/send-it.webp", full: "assets/img/send-it-full.webp", caption: "send it", alt: "William launching off a dirt kicker between the trees" },
-        { src: "assets/img/mtb-jump.webp", caption: "airtime", alt: "William in the air off a wooden jump in the woods" },
-        { src: "assets/img/ride-crew.webp", full: "assets/img/ride-crew-full.webp", caption: "the ride crew", alt: "William and three friends on a curb with their bikes, holding drinks" },
       ],
     },
 
-    {
-      time: "11:30", id: "lunch", kind: "snap",
-      title: "Refuel",
-      note: "the correct way to end a ride",
-      photo: { src: "assets/img/chick-fil-a.webp", full: "assets/img/chick-fil-a-full.webp", caption: "post-ride Chick-fil-A",
-        alt: "Friends at a table covered in Chick-fil-A trays after a ride" },
-    },
 
-    {
-      time: "13:00", id: "planes", kind: "planes",
-      title: "Plane spotting",
-      note: "camera out, watching the approach at RDU",
-      photos: [
-        { src: "assets/img/american-737.jpg", caption: "American 737", alt: "An American Airlines 737 climbing out over trees with fall colors" },
-        { src: "assets/img/copa-737.jpg", caption: "Copa 737, wheels up", alt: "A Copa Airlines 737 just after takeoff" },
-        { src: "assets/img/breeze-a220.jpg", caption: "Breeze A220", alt: "A Breeze Airways A220 against a blue sky" },
-      ],
-      more: { label: "the whole photo wall", href: "https://williamcain.net/#photos" },
-    },
 
     {
       time: "15:00", id: "range", kind: "range",
@@ -124,7 +100,6 @@ window.LIFE = {
       targets: [
         { title: "Rifle", gear: "Rifle / caliber", distance: "25 yd", group: "", note: "best group so far", holes: [[0.2, -0.1], [-0.3, 0.2], [0.1, 0.4], [0.5, 0.1], [-0.1, -0.4]], soon: true },
         { title: "Pistol", gear: "Pistol / caliber", distance: "7 yd", group: "", note: "", holes: [[0.8, 0.6], [1.1, -0.4], [-0.6, 1.2], [0.2, 0.9], [-1.3, -0.2]], soon: true },
-        { title: "Next time", gear: "", distance: "", group: "", note: "fresh target", holes: [], soon: true },
       ],
     },
 
@@ -193,8 +168,6 @@ window.LIFE = {
         { front: "Philosophy nerd", color: "#e4dbff", back: "Free will, ethics, thought experiments.", href: "https://williamcain.net/#philosophy" },
         { front: "3D animation", color: "#c8f0da", back: "I animate in 3D, frame by frame.", href: "https://williamcain.net/#animation" },
         { front: "Future pilot", color: "#fff0a6", back: "Working toward my FAA pilot certificate." },
-        { front: "Arches NP", color: "#ffd9bf", back: "Hiked Arches National Park. Shot it in raw." },
-        { front: "Red Bull powered", color: "#ffd0d1", back: "Can #3 of the day. Don't tell anyone." },
       ],
     },
 
