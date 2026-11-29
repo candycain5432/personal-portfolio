@@ -8,7 +8,7 @@
   "use strict";
 
   const D = window.LIFE;
-  // classified.html: the terminal opens case files, and the site is the reviews
+  // the classified version (index.html): the terminal opens case files, and the site is the reviews
   const CLASSIFIED = document.body.dataset.mode === "classified";
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s);
@@ -145,7 +145,7 @@
 
   R.roll = s => `<div class="roll">${s.photos.map(p => pol(p)).join("")}</div>`;
 
-  /* ---- the reviews (classified.html): every hobby reviewed on a five-star scale ---- */
+  /* ---- the reviews (the classified version): every hobby reviewed on a five-star scale ---- */
   const WORDS = ["zero", "one", "two", "three", "four", "five"];
   const starWords = n => {
     const w = Math.floor(n), half = n - w >= .5;
@@ -304,7 +304,7 @@
     }
   }
 
-  // classified.html: a plain Arch console. A block cursor that follows what you type,
+  // the classified version: a plain Arch console. A block cursor that follows what you type,
   // and nothing shown while typing the password, like a real tty.
   if (CLASSIFIED) {
     const size = () => { input.style.width = (stage === "pass" ? 0 : input.value.length) + "ch"; };
