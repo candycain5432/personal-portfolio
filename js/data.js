@@ -249,7 +249,7 @@ window.LIFE = {
      list (projects), link { label, href }, videos { id, start, label, still }, code.
      ========================================================================== */
   reviewHero: {
-    sub: "Everything I do when I'm not working, reviewed on a five-star scale. The idea comes from John Green's The Anthropocene Reviewed.",
+    sub: "I ride bikes, fly planes, and shoot guns. If you couldn't tell, I'm a American.",
   },
 
   reviews: [
