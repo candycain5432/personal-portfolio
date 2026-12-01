@@ -4,72 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>William Cain, off the clock</title>
-  <meta name="description" content="The personal side of William Cain. Log in, decrypt the case files, and bend reality to step inside them.">
-  <meta name="theme-color" content="#0b0f14">
+  <!-- an older version, kept for comparison: the real site is index.html -->
+  <meta name="robots" content="noindex">
+  <meta name="description" content="The personal side of William Cain. Pick a photo of the site, then bend reality to step into it.">
+  <meta name="theme-color" content="#d9ecff">
   <meta property="og:title" content="William Cain, off the clock">
-  <meta property="og:description" content="Classified. Log in to decrypt the files.">
+  <meta property="og:description" content="Pick a photo. Bend reality.">
   <meta property="og:image" content="https://life.williamcain.net/assets/og.jpg">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 
-  <!-- the login comes first (unless you already logged in this visit), then the case files,
-       unless the link points straight at a section. Without JavaScript the site just shows. -->
-  <script>(function (d) {
-    var seen = false; try { seen = sessionStorage.getItem("life-in") === "1"; } catch (e) {}
-    if (!seen) d.classList.add("locked");
-    if (!location.hash) d.classList.add("on-table");
-  })(document.documentElement);</script>
+  <!-- start on the table of photos, unless the link points straight at a section -->
+  <script>if (!location.hash) document.documentElement.classList.add("on-table");</script>
 
-  <link rel="preload" href="assets/fonts/b612-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/courier-prime-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/gochi-hand.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/bend.css">
   <link rel="stylesheet" href="css/reviews.css">
-  <link rel="stylesheet" href="css/classified.css">
 
   <script src="js/data.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/bend.js" defer></script>
 </head>
-<body class="classified" data-mode="classified">
+<body data-site="reviews">
 
-  <!-- 1. the login terminal -->
-  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <div class="term" id="term">
-      <h1 class="sr" id="gateTitle">Log in to William's personal site</h1>
-      <div class="term-out" id="termOut" aria-live="polite"></div>
-      <form class="term-form" id="termForm" autocomplete="off" hidden>
-        <label class="term-line" for="termInput"><span id="termPrompt">life login:</span>
-          <input class="term-input" id="termInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="cursor" aria-hidden="true"></span>
-        </label>
-      </form>
-    </div>
-    <button class="note" id="note" type="button" aria-label="Sticky note with the login. Tap to fill it in.">
-      <span class="note-tape" aria-hidden="true"></span>
-      <span class="note-hand">don't forget!!</span>
-      <span class="note-row"><b>user</b> <span id="noteUser"></span></span>
-      <span class="note-row"><b>pass</b> <span id="notePass"></span></span>
-      <span class="note-small">(tap me to fill it in)</span>
-    </button>
-    <button class="skip-intro" id="skipIntro" type="button">skip intro ↵</button>
-  </div>
-
-  <!-- 2. the case files: one file for every part of the site -->
+  <!-- the table: one photo of every part of the site -->
   <div class="table" id="table">
     <div class="table-in">
       <header class="table-head">
         <a class="brand" href="https://williamcain.net" aria-label="williamcain.net, the main site"><img src="assets/logo.svg" width="40" height="40" alt=""><span>off the clock</span></a>
-        <button class="logout" type="button" data-logout>log out</button>
       </header>
-      <div class="files-head">
-        <p class="files-path">~/classified</p>
-        <h1 class="files-title" tabindex="-1">W. Cain</h1>
-        <p class="files-note">19 files. Open one, then press Bend reality.</p>
-      </div>
-      <ul class="snaps" id="snaps" aria-label="Case files"></ul>
+      <p class="hello">hey! this is</p>
+      <h1 class="table-title"><span id="tableName"></span> off the clock</h1>
+      <p class="table-sub">I took a photo of every part of this site. Pick one, then <b>bend reality</b> to step inside it.</p>
+      <ul class="snaps" id="snaps" aria-label="Photos of the site"></ul>
     </div>
   </div>
 
-  <!-- 3. the real site, hidden until you bend into it -->
+  <!-- the real site (the reviews), hidden until you bend into it -->
   <div class="reality" id="reality">
     <header class="nav" id="nav">
       <a class="brand" href="#top"><img src="assets/logo.svg" width="40" height="40" alt=""><span>off the clock</span></a>
@@ -83,23 +55,23 @@
     <footer class="foot" id="foot"></footer>
   </div>
 
-  <!-- an open file, with the "bend reality" stamp -->
+  <!-- the photo viewer with the "bend reality" button -->
   <div class="vf" id="vf" role="dialog" aria-modal="true" aria-labelledby="vfCaption" hidden>
-    <button class="vf-x" type="button" id="vfClose" aria-label="Close the file">✕</button>
+    <button class="vf-x" type="button" id="vfClose" aria-label="Close">✕</button>
     <figure class="vf-photo" id="vfPhoto">
       <div class="vf-frame" id="vfFrame"></div>
       <figcaption id="vfCaption"></figcaption>
     </figure>
     <div class="vf-bar">
-      <button class="vf-arrow" type="button" id="vfPrev" aria-label="Previous file">←</button>
+      <button class="vf-arrow" type="button" id="vfPrev" aria-label="Previous photo">←</button>
       <button class="vf-bend" type="button" id="vfBend">Bend reality <span aria-hidden="true">↵</span></button>
-      <button class="vf-arrow" type="button" id="vfNext" aria-label="Next file">→</button>
+      <button class="vf-arrow" type="button" id="vfNext" aria-label="Next photo">→</button>
     </div>
   </div>
 
   <button class="back" id="back" type="button" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-    back to the files
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    back to the photos
   </button>
 
   <dialog class="viewer" id="viewer" aria-label="Photo">
