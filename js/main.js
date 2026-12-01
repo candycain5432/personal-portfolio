@@ -10,6 +10,8 @@
   const D = window.LIFE;
   // the classified version (index.html): the terminal opens case files, and the site is the reviews
   const CLASSIFIED = document.body.dataset.mode === "classified";
+  // the site is the reviews in the classified version, and anywhere the page asks for them (bend.html)
+  const REVIEWS = (CLASSIFIED || document.body.dataset.site === "reviews") && !!D.reviews;
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -42,7 +44,7 @@
       <div>
         <p class="hello">${t(H.hello)}</p>
         <h1 id="hero-h" tabindex="-1"><span>${t(D.me.first)},</span>off the clock</h1>
-        <p class="hero-sub">${t(CLASSIFIED && D.reviewHero ? D.reviewHero.sub : H.sub)}</p>
+        <p class="hero-sub">${t(REVIEWS && D.reviewHero ? D.reviewHero.sub : H.sub)}</p>
         <p class="hero-aside">${t(H.aside)} <a href="${esc(D.me.main)}">williamcain.net</a> ↗</p>
       </div>
       <div class="hero-photos">${H.photos.map(p => pol(p)).join("")}</div>
@@ -145,7 +147,7 @@
 
   R.roll = s => `<div class="roll">${s.photos.map(p => pol(p)).join("")}</div>`;
 
-  /* ---- the reviews (the classified version): every hobby reviewed on a five-star scale ---- */
+  /* ---- the reviews (index.html and bend.html): every hobby reviewed on a five-star scale ---- */
   const WORDS = ["zero", "one", "two", "three", "four", "five"];
   const starWords = n => {
     const w = Math.floor(n), half = n - w >= .5;
@@ -217,8 +219,8 @@
     </section>`;
   }
 
-  const SECS = CLASSIFIED && D.reviews ? D.reviews : D.sections;
-  $("#sections").innerHTML = SECS === D.reviews ? D.reviews.map(review).join("") : D.sections.map(s => `
+  const SECS = REVIEWS ? D.reviews : D.sections;
+  $("#sections").innerHTML = REVIEWS ? D.reviews.map(review).join("") : D.sections.map(s => `
     <section class="sec sec-${esc(s.kind)}" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
       <div class="wrap">
         <header class="sec-head"><h2 id="${esc(s.id)}-h">${t(s.title)}</h2>${s.note ? `<p class="note-line">${t(s.note)}</p>` : ""}</header>

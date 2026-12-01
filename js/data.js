@@ -55,9 +55,9 @@ const RANGE = [
     alt: "William shooting a rifle from a wooden bench at an outdoor range, wearing ear protection" },
   { src: "assets/img/range-ammo.webp", full: "assets/img/range-ammo-full.webp", caption: "ammo", shape: "tall",
     alt: "A hand holding brass rifle cartridges over an open box of ammunition" },
-  { src: "assets/img/range-pistol.webp", full: "assets/img/range-pistol-full.webp", caption: "with the red dot", shape: "tall",
+  { src: "assets/img/range-pistol.webp", full: "assets/img/range-pistol-full.webp", caption: "Glock 19 Gen 5", shape: "tall",
     alt: "A hand holding a black pistol with a red dot sight, over a wood floor" },
-  { src: "assets/img/range-pistol-2.webp", full: "assets/img/range-pistol-2-full.webp", caption: "Vortex Defender-ST", shape: "tall",
+  { src: "assets/img/range-pistol-2.webp", full: "assets/img/range-pistol-2-full.webp", caption: "racked", shape: "tall",
     alt: "The same pistol with the red dot sight, from the other side" },
 ];
 
@@ -101,6 +101,8 @@ window.LIFE = {
         alt: "Pine trees growing out of a rocky summit above a sea of green forested hills" },
       { src: "assets/img/red-bull.webp", full: "assets/img/red-bull-full.webp", caption: "refuel stop",
         alt: "William and a friend taking a selfie, each holding up a can of Red Bull" },
+      { src: "assets/img/suit-plane.webp", full: "assets/img/suit-plane-full.webp", caption: "suited up",
+        alt: "William in a black suit and tie standing on the grass, with a passenger jet climbing out behind him" },
     ],
   },
 
@@ -232,7 +234,7 @@ window.LIFE = {
   ],
 
   /* ==========================================================================
-     THE REVIEWS (index.html, the classified version): every hobby gets a file, reviewed on a
+     THE REVIEWS (index.html and bend.html): every hobby gets a file, reviewed on a
      five-star scale, the way John Green reviews things in The Anthropocene
      Reviewed. Each review ends with "I give ___ N stars." automatically.
 
@@ -252,20 +254,21 @@ window.LIFE = {
 
   reviews: [
     {
-      id: "biking", nav: "Biking", title: "Mountain biking", stars: 4.5, draft: true,
+      id: "biking", nav: "Biking", title: "Mountain biking", stars: 4.5, draft: false,
       review: [
-        "Mountain biking is a sport about going fast through trees while trying not to touch them. I race NICA in the JV2 category, plate 864, and this spring that meant five races and a lot of early mornings in parking lots full of bike racks.",
-        "At Browns Creek I started 82nd and finished 31st. Passing fifty-one people on a trail is the best I have ever felt while also feeling like I might pass out. Afterward everyone goes to Chick-fil-A. It loses half a star for every root that has ever met my shins.",
+        "\"If you no longer go for a gap that exists, you are no longer a racing driver.\" —Ayrton Senna",
+        "Mountain biking is a sport where the adrenaline high you get is worth the risk of injury. I race for NC NICA (National Interscholastic Cycling Association) for Wake Prep. I race in JV2, the third-highest category in the league. We race all around North Carolina and sometimes even past the border. I seriously recommend trying out the sport. It's definitely not for everyone, and I even think it's very rare for a person to be able to do a sport like this, but you'll never know if you don't try.",
+        "At the end of a race, it's common to feel like you're going to pass out. For example, at Browns Creek I passed fifty-one people in one race. Safe to say I threw up after, which is why it's getting half a star off.",
       ],
       layout: "mosaic",
       photos: [
-        { src: "assets/img/mtb-race.webp", caption: "race day, #864", shape: "tall",
+        { src: "assets/img/mtb-race.webp", caption: "race day, Championship", shape: "tall",
           alt: "William racing his mountain bike past the course tape, plate on the bars" },
         { src: "assets/img/send-it.webp", full: "assets/img/send-it-full.webp", caption: "send it", shape: "square",
           alt: "William launching off a dirt kicker between the trees" },
         { src: "assets/img/mtb-jump.webp", caption: "airtime", shape: "wide",
           alt: "William in the air off a wooden jump in the woods" },
-        { src: "assets/img/ride-crew.webp", full: "assets/img/ride-crew-full.webp", caption: "the ride crew", shape: "wide",
+        { src: "assets/img/ride-crew.webp", full: "assets/img/ride-crew-full.webp", caption: "party time", shape: "wide",
           alt: "Four friends sitting on a curb with their mountain bikes and drinks" },
         { src: "assets/img/chick-fil-a.webp", full: "assets/img/chick-fil-a-full.webp", caption: "post-ride Chick-fil-A", shape: "wide",
           alt: "Friends at a table covered in Chick-fil-A trays after a ride" },
@@ -273,22 +276,22 @@ window.LIFE = {
       races: RACES,
     },
     {
-      id: "f1", nav: "F1", title: "Formula 1", it: "Formula 1", stars: 4, draft: true,
+      id: "f1", nav: "F1", title: "Formula 1", it: "Formula 1", stars: 3.5, draft: false,
       review: [
-        "I'm a Ferrari fan. If you follow Formula 1, that's most of the review. If you don't, it means being sure every season is our season, and then watching the strategy call.",
-        "I watch every race I can, my 3D animation is a Ferrari, and in F1 25 I'm better than you. It loses a star for the Ferrari pit wall.",
+        "Sadly, I am a Ferrari fan. If you follow Formula 1, you understand my pain. If you don't, I would compare it to supporting the Dallas Cowboys. Formula 1 is sometimes called 'boring', and for most people it is. However, once you know the drivers and understand the strategies, it becomes 10x more entertaining.",
+        "On a race weekend, you can bet you'll find me watching the race, either groaning or celebrating. Formula 1 loses one and a half stars for how aggravating Ferrari's strategy calls are.",
       ],
       photos: [
-        { src: "assets/img/anim-car.webp", caption: "my Ferrari, number 44", shape: "wide",
-          alt: "A 3D render of an anime character in a white and red number 44 Ferrari F1 car" },
+        { src: "assets/img/f1image.jpg", caption: "Charles Leclerc", shape: "wide",
+          alt: "Charles Leclerc" },
       ],
       covers: { kind: "game", items: GAMES.filter(g => g.title === "F1 25") },
     },
     {
-      id: "shooting", nav: "Shooting", title: "Shooting", stars: 4, draft: true,
+      id: "shooting", nav: "Shooting", title: "Shooting", stars: 4, draft: false,
       review: [
-        "Shooting is the quietest loud thing I do. All of it is about slowing down: the breathing, the trigger, and the four rules you repeat until you don't have to think about them.",
-        "A tight group on paper only shows up when you stop trying to force it, which I'm still learning. It loses a star because ammo is expensive.",
+        "Shooting is definitely not a common sport, but it's no doubt a sport in my mind. Earlier I talked about the adrenaline in mountain biking, but that comes nowhere near the adrenaline you get from shooting. Shooting is a sport where discipline matters just as much as skill. The amount of focus needed is so immense that you can black out while trying to aim. This sport is incredibly dangerous, especially in the wrong hands, which is why there are strict rules at every range.",
+        "You only get good at this sport once you stop forcing yourself to be perfect. The more you try, the harder it becomes. You must control your breathing and the pressure you put on the trigger, keep your hands steady, aim for the target, and block everything else out. It loses a star for the cost.",
       ],
       rules: [
         "Treat every firearm as if it's loaded",
@@ -299,23 +302,24 @@ window.LIFE = {
       photos: RANGE,
     },
     {
-      id: "animation", nav: "3D", title: "3D animation", stars: 4.5, draft: true,
+      id: "animation", nav: "3D", title: "3D animation", stars: 4.5, draft: false,
       review: [
-        "3D animation is mostly waiting. You move something a little, you render, and then you find out it was the wrong little. My short, Lap one, is an anime character climbing into a number 44 Ferrari, built frame by frame.",
-        "The first time it played back at full speed made all the waiting worth it. It's the one hobby where I completely lose track of time, which is also why it loses half a star.",
+        "Drawing was too hard, so why not give 3D animation a shot? 3D animation is mostly waiting. You move something a little, you render, and then you repeat. I am VERY new to the animation scene; I was only two days in when I made this animation. It features Amber from Genshin Impact in Lewis Hamilton's Ferrari F1 car.",
+        "Playing the full animation back for the first time, after hours of work, makes it all worth it. It loses half a star for being the first thing to push my GPU to 100%.",
       ],
       videos: [
-        { id: "bQb5prJPHbs", label: "Watch Lap one", still: "assets/img/anim-cockpit.webp",
+        { id: "bQb5prJPHbs", label: "Watch The Animation", still: "assets/img/anim-cockpit.webp",
           alt: "A 3D-rendered anime character sitting in the cockpit of a white and red F1 car" },
         { id: "2WS8rFkJavA", label: "Behind the scenes", still: "assets/img/anim-car.webp",
           alt: "A 3D render of the anime character in the number 44 Ferrari F1 car, seen from the side" },
       ],
     },
     {
-      id: "developing", nav: "Code", title: "Developing", stars: 5, draft: true,
+      id: "developing", nav: "Code", title: "Developing", stars: 5, draft: false,
       review: [
-        "I write code most days: games in Python, firmware for Arduino projects, and a tool that sorts my RAW photos so I don't have to. It's the closest thing I know to building something out of nothing.",
-        "Most of what I make is on williamcain.net. Five stars, bugs included.",
+        "“Programming isn’t about what you know; it’s about what you can figure out.” —Chris Pine",
+        "You already know I am a nerd, so what did you expect? Most days you will find me coding anything from games in Lua to firmware for Arduino projects, plus a tool that sorts photos so I don't have to. It's my version of creating something out of nothing.",
+        "Most of what I make is on williamcain.net. Even though I have never been more mad than when watching my program fail for the 150th time, it still keeps all its stars.",
       ],
       // start: where the video starts, in seconds (optional)
       videos: [
@@ -332,24 +336,26 @@ window.LIFE = {
       ],
     },
     {
-      id: "gaming", nav: "Games", title: "Gaming", stars: 4, draft: true,
+      id: "gaming", nav: "Games", title: "Gaming", stars: 4, draft: false,
       review: [
-        "I like games that bend how a space works, like Portal and Viewfinder (this site owes Viewfinder a lot), and games I can play badly with friends.",
-        "In F1 25 I'm better than you. In Vegas Infinite I'm casual. Gaming loses a star for every time I said one more game and meant three.",
+        "Of course, when I'm not staying up late coding, you might catch me on a game. Though it's rare, I do enjoy dabbling in video games. I like puzzle games like Portal and Viewfinder (the inspiration for this website) and games I can play with my friends.",
+        "I mostly play games that are recommended to me, like Genshin and DDLC, though I will play games like Vegas Infinite and MSFS. The list below is nowhere near all the games I have played, just my most recent.",
+        "I'm not playing Undertale.",
       ],
       covers: { kind: "game", items: GAMES },
       photos: [
-        { src: "assets/img/friends.webp", full: "assets/img/friends-full.webp", caption: "the crew", shape: "wide",
+        { src: "assets/img/friends.webp", full: "assets/img/friends-full.webp", caption: "the boys", shape: "wide",
           alt: "Four friends taking a selfie at night in front of tall hedges" },
         { src: "assets/img/tailgate.webp", full: "assets/img/tailgate-full.webp", caption: "tailgate crew", shape: "wide",
           alt: "William and three friends taking a selfie at night in front of an open car hatch" },
       ],
     },
     {
-      id: "photography", nav: "Photos", title: "Photography", stars: 4.5, draft: true,
+      id: "photography", nav: "Photos", title: "Photography", stars: 4.5, draft: false,
       review: [
-        "I shoot in RAW, mostly planes and places. Photography taught me to wait for the light instead of pointing at things, and it's the reason I notice clouds now.",
-        "My favorite shots are from Arches National Park and from airplane windows. Half a star comes off for the hours of sorting afterward, which is why I wrote a program to do it.",
+        "\"Which of my photographs is my favorite? The one I'm going to take tomorrow.\" —Imogen Cunningham",
+        "Ahh yes, photography, my favorite medium. I shoot mostly planes and places. Photography makes you see the world from a different perspective, always looking for different angles.",
+        "If I had to name them, my favorite shots would be the ones from Arches National Park and from high up in the sky. Half a star comes off for the hours of sorting afterward, which is why I wrote a program to do it.",
       ],
       photos: [
         { src: "assets/img/arches-raw.webp", full: "assets/img/arches-raw-full.webp", caption: "Arches, shot in raw", shape: "tall",
@@ -367,9 +373,9 @@ window.LIFE = {
       ],
     },
     {
-      id: "planes", nav: "Planes", title: "Plane spotting", stars: 4.5, draft: true,
+      id: "planes", nav: "Planes", title: "Plane spotting", stars: 4.5, draft: false,
       review: [
-        "Plane spotting sounds boring until you try it. You stand near the end of the runway at RDU, you wait, and then a 737 goes over your head close enough to feel it.",
+        "Planes are a feat of engineering that deserves attention. The Antonov An-225 Mriya, the heaviest aircraft ever built, had a takeoff weight of 640 metric tons! That's roughly 400 CARS! We made that fly.",
         "I've shot American, Copa, Breeze, United, and anything else that shows up. It loses half a star because the best light is always behind the plane.",
       ],
       photos: [
@@ -385,9 +391,10 @@ window.LIFE = {
       link: { label: "More planes on williamcain.net", href: "https://williamcain.net/#photos" },
     },
     {
-      id: "flying", nav: "Flying", title: "Flying", stars: 5, draft: true,
+      id: "flying", nav: "Flying", title: "Flying", stars: 5, draft: false,
       review: [
-        "I've had time at the controls of a Cessna 172, and I'm working toward my FAA pilot certificate. Flying is the most focused I have ever been. There's no room in your head for anything else.",
+        "\"It is possible to fly without motors, but not without knowledge and skill.\" —Wilbur Wright",
+        "I've had time at the controls of a Cessna 172, and I'm working toward my FAA pilot certificate. Flying is the most focused I have ever been. There's no room in your head for anything else. You will never understand the feeling unless you partake in it.",
         "Plane spotting is the cheap version of this. Five stars, and I've barely started.",
       ],
       photos: [
@@ -402,9 +409,10 @@ window.LIFE = {
       ],
     },
     {
-      id: "engineering", nav: "Hardware", title: "Engineering", stars: 4.5, draft: true,
+      id: "engineering", nav: "Hardware", title: "Engineering", stars: 2.5, draft: false,
       review: [
-        "I like hardware because it fails where you can see it. WALL·R is an ultrasonic radar on an Arduino that sweeps, beeps, and shows what it sees on a little screen. The Plant Monitor tells me when the plant needs water before the plant does.",
+        "\"What I cannot create, I do not understand.\" —Richard Feynman",
+        "Electrical engineering: I love the hands-on aspect of it, but I hate the formulas. I've made multiple projects with an Arduino and some parts, all of which you can find on my main portfolio.",
         "Half a star off for every time I've wired something backwards and then stared at it for an hour.",
       ],
       list: [
@@ -413,9 +421,9 @@ window.LIFE = {
       ],
     },
     {
-      id: "cars", nav: "Cars", title: "Working on cars", stars: 4, draft: true,
+      id: "cars", nav: "Cars", title: "Working on cars", stars: 5, draft: false,
       review: [
-        "The stock radio in my Elantra GT was bad, so I took the dash apart and wired in a Pioneer touchscreen. It took longer than any video said it would.",
+        "I love everything about working on cars. I like to understand how everything works, so I know exactly what went wrong when something breaks. I believe that everyone should be more educated about cars. Below you can see one of my many projects for my car, where I replaced my stock head unit with a new one.",
         "Working on my own car makes me trust it more, and it makes me notice every rattle. It loses a star for trim clips, which only break when you're being careful.",
       ],
       layout: "row",
@@ -426,41 +434,44 @@ window.LIFE = {
       ],
     },
     {
-      id: "reading", nav: "Books", title: "Reading", stars: 4.5, draft: true,
+      id: "reading", nav: "Books", title: "Reading", stars: 5, draft: false,
       review: [
         "I don't read fast, but I remember what I read. These are the four I bring up the most.",
-        "The Anthropocene Reviewed is the reason this site reviews things at all. The Myth of Sisyphus is the one I argue with. The other two are here because I keep thinking about them.",
+        "The Anthropocene Reviewed is the reason this site reviews things at all, and I highly recommend it even if you don't like essays. It talks about things like Mario Kart and Kentucky Bluegrass. (I have a signed copy, OFC.) The Myth of Sisyphus is the one that makes me question life. The other two are here because I keep thinking about them.",
       ],
       covers: { kind: "book", items: BOOKS.map(b => ({ src: b.cover, title: b.title, sub: b.by })) },
     },
     {
-      id: "music", nav: "Music", title: "Music", stars: 5, draft: true,
+      id: "music", nav: "Music", title: "Music", stars: 5, draft: false,
       review: [
+        "\"Without music, life would be a mistake.\" —Friedrich Nietzsche",
         "I listen to music for most of the day: riding, driving, coding, falling asleep. My taste goes from 2Pac to Coheed and Cambria, and I think that's a strength.",
         "These are the five albums I'd keep if I could only keep five.",
       ],
       covers: { kind: "album", items: ALBUMS.map(a => ({ src: a.cover, title: a.album, sub: `${a.artist}, ${a.year}` })) },
     },
     {
-      id: "shows", nav: "Shows", title: "Shows", stars: 4, draft: true,
+      id: "shows", nav: "Shows", title: "Shows", stars: 4, draft: false,
       review: [
-        "I rewatch more than I start new things. Psych and The Office are comfort shows. Jujutsu Kaisen and Death Note are the ones I'll tell you to watch whether you asked or not.",
+        "I watch shows just about as much as I play video games: not a lot. When I do, I like a nice comedy. I HIGHLY recommend Psych, and The Office is a classic.",
+        "I'm not that big into anime, but I watched JJK and it was amazing, and I'm halfway through Death Note.",
         "Shows lose a star for autoplay, which has never once let me go to bed.",
       ],
       covers: { kind: "poster", items: SHOWS.map(x => ({ src: x.poster, title: x.title, sub: x.genre })) },
     },
     {
-      id: "poker", nav: "Poker", title: "Poker", stars: 3.5, draft: true,
+      id: "poker", nav: "Poker", title: "Poker", stars: 3.5, draft: false,
       review: [
-        "I play poker in VR, in Vegas Infinite, which means I can lose to strangers without leaving my room. I'm casual about it.",
-        "Reading people is the fun part, even when they're cartoon avatars. It loses a star and a half because the cards don't care how good my read was.",
+        "\"If you can't spot the sucker in your first half hour at the table, then you are the sucker.\" —Rounders",
+        "Poker is the odd one out on this list, but boy is it fun. I love watching everyone and seeing how they change when the next card is flipped.",
+        "I wouldn't say I'm amazing at poker, but I could beat you. It loses a star and a half because the cards don't care how good my read was.",
       ],
       covers: { kind: "game", items: GAMES.filter(g => g.title === "Vegas Infinite") },
     },
     {
-      id: "redbull", nav: "Red Bull", title: "Red Bull", it: "Red Bull", stars: 4, draft: true,
+      id: "redbull", nav: "Red Bull", title: "Red Bull", it: "Red Bull", stars: 5, draft: false,
       review: [
-        "Red Bull has been there for race mornings, late nights, and the middle of most of the projects on my main site.",
+        "Red Bull has been there for race mornings, late nights, and the middle of most of the projects on my main site. Somehow people say it tastes like battery acid; if that's the case, then battery acid tastes amazing. My favorite flavor is the original, though I really like the Apple edition.",
         "It loses a star for what it costs me, in money and in sleep.",
       ],
       photos: [
@@ -473,22 +484,23 @@ window.LIFE = {
     {
       id: "arch", nav: "Arch", title: "Arch Linux", it: "Arch Linux", stars: 4.5, draft: true,
       review: [
+        '"The upside to Linux is that you have full control; the downside is that you have full control."',
         "I use Arch, btw. It runs on LUKS-encrypted btrfs with a Hyprland setup I've spent more time tuning than I'd like to admit.",
         "Arch does exactly what you tell it to, which is great until you tell it the wrong thing. Half a star off for the update that broke something I didn't know I depended on.",
       ],
       code: "$ sudo pacman -Syu\n:: Synchronizing package databases...\n core is up to date\n extra is up to date\n:: Starting full system upgrade...\n there is nothing to do",
     },
     {
-      id: "pets", nav: "Pets", title: "The pets", stars: 5, draft: true,
+      id: "pets", nav: "Pets", title: "The pets", stars: 5, draft: false,
       review: [
         "My cat supervised my Kali Linux install from the desk. My puppy is very fluffy and very important. Neither of them has been asked to review anything, ever.",
         "Neither of them knows what a five-star scale is. Both of them get five stars.",
       ],
       layout: "row",
       photos: [
-        { src: "assets/img/kali-cat.webp", full: "assets/img/kali-cat-full.webp", caption: "the cat", shape: "square",
+        { src: "assets/img/kali-cat.webp", full: "assets/img/kali-cat-full.webp", caption: "Paisley", shape: "square",
           alt: "A calico cat sitting in front of a screen showing the Kali Linux installer" },
-        { src: "assets/img/puppy.webp", full: "assets/img/puppy-full.webp", caption: "the puppy", shape: "square",
+        { src: "assets/img/puppy.webp", full: "assets/img/puppy-full.webp", caption: "Bosco", shape: "square",
           alt: "William holding a tiny black and white puppy" },
       ],
     },

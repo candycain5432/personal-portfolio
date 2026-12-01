@@ -37,7 +37,8 @@ Nothing links to these and search engines are asked not to list them, but they s
 - **`terminal.html`**: the first version. The terminal runs a loading bar, throws a
   "segmentation fault", and reality breaks into a photo-first site with normal sections
   (Racing, Music, Games, Shows, Range, Electronics, Pets, Camera roll).
-- **`bend.html`**: no login. A table of polaroids of the site; open one and press Bend reality.
+- **`bend.html`**: no login. A table of polaroids of the site, each with its star rating; open one and
+  press Bend reality. Behind the photos is the same set of reviews as the front page.
 
 To swap which version is the front page, rename the files so the one you want is `index.html`.
 
@@ -49,10 +50,10 @@ Everything is in **`js/data.js`**. Straight quotes are fine there.
 
 - `login`: the username and password (the sticky note shows whatever you put here).
 - `hero`: the intro text and the three photos at the top.
-- `sections`: one entry per section, in order (the terminal and bend versions). Each has an
+- `sections`: one entry per section, in order (the terminal version). Each has an
   `id` (used in links), a `nav` label, a `title`, a handwritten `note`, and a `kind` that
   picks the layout.
-- `reviews`: the reviews (the classified version). Each has an `id`, `nav`, `title`, `stars`
+- `reviews`: the reviews (the front page and the bend version). Each has an `id`, `nav`, `title`, `stars`
   (half stars are fine: `3.5`), and `review` (a list of paragraphs). The last line, "I give ___
   N stars.", is written for you; set `it` if the name in it should be something other than the
   title in lower case. Then add any of `photos`, `covers`, `races`, `targets` + `rules`,
@@ -99,10 +100,11 @@ python3 tools/photo.py ~/Downloads/range.gif range-day
 ```
 index.html        # the front page: terminal → case files → bend reality → the reviews
 terminal.html     # the first version: terminal → reality breaks → the photo site
-bend.html         # the bend-reality version, no login
+bend.html         # the bend-reality version, no login: polaroids → bend reality → the reviews
 css/styles.css    # the terminal, the glitch stages, and the site (main site colours and fonts)
 css/bend.css      # the photo table, the viewer, and the bend
 css/classified.css  # the plain console and the files
+css/reviews.css   # the reviews: stars, the verdict, covers (index.html and bend.html)
 js/data.js        # ← all the content
 js/main.js        # builds the sections, runs the login and the breakdown
 js/bend.js        # the photo table and bending into the site

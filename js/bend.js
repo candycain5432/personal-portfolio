@@ -21,13 +21,15 @@
   const tilts = [-2.5, 1.8, -1.2, 2.2, -1.8, 1.4, -2, 2.6, -1];
   // the classified version (index.html) dresses the photos up as case files
   const FILES = document.body.dataset.mode === "classified";
+  // the site behind the photos is the reviews (same rule as main.js), so each photo shows its rating
+  const REVIEWS = (FILES || document.body.dataset.site === "reviews") && !!D.reviews;
   const tableTheme = FILES ? "#1d2023" : "#d9ecff";
   const fileNo = i => `${D.me.plate}-${String(i + 1).padStart(2, "0")}`;
 
   if ($("#tableName")) $("#tableName").textContent = D.me.first + ",";
 
-  // the photos: the front page, then every section (in the files version, every review)
-  const SECS = FILES && D.reviews ? D.reviews : D.sections;
+  // the photos: the front page, then every section (or, with the reviews, every review)
+  const SECS = REVIEWS ? D.reviews : D.sections;
   const shots = [{ id: "top", label: "the front page", el: $("#top") }]
     .concat(SECS.map(s => ({ id: s.id, label: s.title.toLowerCase(), stars: s.stars, el: document.getElementById(s.id) })));
   const blocks = [$("#top"), ...SECS.map(s => document.getElementById(s.id)), $("#foot")];
@@ -135,10 +137,10 @@
   const list = $("#snaps");
   list.innerHTML = shots.map((s, i) => `
     <li><button class="snap" type="button" data-i="${i}" style="--tilt:${tilts[i % tilts.length]}deg"
-      aria-label="${FILES ? `File ${fileNo(i)}, ${s.label}${s.stars ? `, ${s.stars} out of 5 stars` : ""}` : `Photo of ${s.label}`}">
+      aria-label="${FILES ? `File ${fileNo(i)}, ${s.label}` : `Photo of ${s.label}`}${s.stars ? `, ${s.stars} out of 5 stars` : ""}">
       <span class="snap-no">${fileNo(i)}&nbsp;&nbsp;${s.label}</span>
       <span class="snap-frame"></span><span class="snap-cap">${s.label}</span>
-      ${FILES ? `<span class="snap-stars${s.stars ? "" : " none"}" style="--r:${s.stars || 0}" aria-hidden="true">★★★★★</span>` : ""}
+      ${REVIEWS ? `<span class="snap-stars${s.stars ? "" : " none"}" style="--r:${s.stars || 0}" aria-hidden="true">★★★★★</span>` : ""}
       <span class="snap-stamp" aria-hidden="true">Classified</span>
     </button></li>`).join("");
   let fits = [];
