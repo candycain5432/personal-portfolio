@@ -78,7 +78,7 @@ window.LIFE = {
     first: "William",
     email: "contact@williamcain.net",
     main: "https://williamcain.net",
-    strava: "https://www.strava.com/athletes/140245998",
+    strava: "https://www.strava.com/athletes/williamcain",
     plate: "864",
   },
 
